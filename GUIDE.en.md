@@ -9,7 +9,7 @@ This guide installs the GTX10 pack with no computer knowledge needed. Allow 10 m
 - Windows 10 or 11.
 - An NVIDIA **GTX 1080** card: the only one tested. A 1070 or 1080 Ti should work, with no guarantee. A 1050 or a 1060 3 GB will not work (see the table in the [README](README.en.md#cards)).
 - An up-to-date NVIDIA driver.
-- Your game, already installed: a folder that contains the file `game_scarlett_master.exe`.
+- Your game, already installed: a folder that contains the file `game_scarlett_master.exe`, **unmodified**. If another tool changed it (there is then a `game_scarlett_master.exe.stock` next to it), use an untouched copy of the game.
 - **10 GB free** on drive C:.
 
 ## 1. Download the two files
@@ -80,6 +80,7 @@ The game keys (move, aim...) are in the [README](README.en.md#keys-keyboard--mou
 ## If it does not work
 
 - **"Game not found"**: delete the file `C:\Larp\config-gtx10.cmd`, run `Jouer-GTX10.cmd` again and give the right folder.
+- **"not the version larp 1.2.3 knows"**: the game's exe was modified by another tool. Give a game folder whose exe is the original (delete `config-gtx10.cmd`, then run again).
 - **The game closes by itself during the counter**:
   1. right-click `C:\Larp\config-gtx10.cmd` → **Edit** (or **Open with** → **Notepad**);
   2. replace `GTX10_THREADS_MENU=6` with `GTX10_THREADS_MENU=2`;

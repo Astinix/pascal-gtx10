@@ -14,7 +14,8 @@ Install (step-by-step guide: GUIDE.en.md on the pack's page)
 2. Extract this zip INTO C:\Larp (replace files: bin\larp.exe is replaced).
 3. Run Jouer-GTX10.cmd ("Jouer" means "Play"). The first run asks for:
    - the language: F = French (default), E = English;
-   - the game folder (the one with game_scarlett_master.exe; you can drag it into the window);
+   - the game folder (the one with game_scarlett_master.exe; you can drag it into the window).
+     The exe must be the original: one modified by another tool (a .stock next to it) is refused;
    - the keyboard: A = AZERTY, Q = QWERTY.
    Answers are kept in config-gtx10.cmd (delete it to be asked again).
 

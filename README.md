@@ -27,7 +27,7 @@ Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pa
 2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe` est remplacé).
 3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
    - langue : **F**rançais (défaut) ou **E**nglish ;
-   - dossier du jeu (celui qui contient `game_scarlett_master.exe`) ;
+   - dossier du jeu (celui qui contient `game_scarlett_master.exe`, **d'origine** : le lanceur refuse un exe modifié par un autre outil, que larp 1.2.3 ne sait pas lancer) ;
    - clavier : **A**ZERTY (défaut en français) ou **Q**WERTY (défaut en anglais).
 
    Réponses gardées dans `config-gtx10.cmd` (le supprimer pour reposer les questions).

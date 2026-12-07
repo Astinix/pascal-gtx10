@@ -14,6 +14,10 @@ rem Threads de compilation pendant l'attente au menu (premier lancement) ; en je
 if not defined GTX10_THREADS_MENU set "GTX10_THREADS_MENU=6"
 set "LARP_GAME_EXE=%GTX10_JEU%\game_scarlett_master.exe"
 if not exist "%LARP_GAME_EXE%" ( echo Jeu introuvable / game not found : "%LARP_GAME_EXE%" & echo Supprime config-gtx10.cmd et relance / delete config-gtx10.cmd and start again. & pause & exit /b 1 )
+rem larp 1.2.3 ne connait qu'une version de l'exe du jeu : un autre lanceur (taille de rendu...) a pu le modifier.
+set "GTX10_EXE_OK="
+for /f %%h in ('powershell.exe -NoProfile -Command "(Get-FileHash -LiteralPath $env:LARP_GAME_EXE -Algorithm SHA256).Hash"') do if /i "%%h"=="E95020B2FA4A721DB3DF59FDECF75621730AC559D8835252F6C3B658D5A08993" set "GTX10_EXE_OK=1"
+if not defined GTX10_EXE_OK goto :mauvaisexe
 if not exist "%LARP_ROOT%\bin\larp.exe" ( echo bin\larp.exe introuvable / not found : extraire larp puis le pack dans ce dossier / extract larp then the pack here. & pause & exit /b 1 )
 if /i "%GTX10_LANGUE%"=="en" (
   echo First start: larp compiles about 60,000 pipelines for your card, counter at the top of the screen.
@@ -79,11 +83,28 @@ if not exist "%LARP_ROOT%\logs" mkdir "%LARP_ROOT%\logs"
 rem Paires mesh vues aux parties precedentes converties en voie rapide "corner" (quelques secondes).
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LARP_ROOT%\bin\meshemu-corner-maj.ps1"
 pushd "%LARP_ROOT%"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$log = Join-Path $env:LARP_ROOT ('logs\larp-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)); Write-Host ('Log : ' + $log); & (Join-Path $env:LARP_ROOT 'bin\larp.exe') run $env:LARP_GAME_EXE --console series-s --execute 2>&1 | Tee-Object -FilePath $log; exit $LASTEXITCODE"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$log = Join-Path $env:LARP_ROOT ('logs\larp-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)); Write-Host ('Log : ' + $log); & (Join-Path $env:LARP_ROOT 'bin\larp.exe') run $env:LARP_GAME_EXE --console series-s --execute 2>&1 | ForEach-Object { [string]$_ } | Tee-Object -FilePath $log; exit $LASTEXITCODE"
 set "RC=%ERRORLEVEL%"
 popd
 if not "%RC%"=="0" pause
 exit /b %RC%
+
+:mauvaisexe
+echo.
+if /i "%GTX10_LANGUE%"=="en" (
+  echo This game_scarlett_master.exe is not the version larp 1.2.3 knows: another tool may have modified it.
+  echo If a game_scarlett_master.exe.stock sits next to it, that one is the original.
+  echo Use a game folder whose exe is the original, then delete config-gtx10.cmd and start again.
+  echo Folder given: "%GTX10_JEU%"
+) else (
+  echo Ce game_scarlett_master.exe n'est pas la version que larp 1.2.3 connait : un autre outil l'a peut-etre modifie.
+  echo S'il y a un game_scarlett_master.exe.stock a cote, c'est lui l'original.
+  echo Utilise un dossier du jeu avec l'exe d'origine, puis supprime config-gtx10.cmd et relance.
+  echo Dossier donne : "%GTX10_JEU%"
+)
+echo.
+pause
+exit /b 1
 
 :configurer
 echo.
