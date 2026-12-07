@@ -26,6 +26,14 @@ Copy-Item "$root\LISEZ-MOI-PAQUET.txt" "$stage\LISEZ-MOI.txt"
 if ($LASTEXITCODE) { throw 'infos personnelles trouvees : zip non fait' }
 $zip = Join-Path $p "GTX10-pack-v$Version-larp-1.2.3.zip"
 if (Test-Path $zip) { Remove-Item $zip }
-Compress-Archive -Path "$stage\*" -DestinationPath $zip -CompressionLevel Optimal
+# Pas Compress-Archive : sous PowerShell 5.1 il ecrit des chemins avec \ dans le zip (hors norme, casse 7-Zip/Linux/macOS).
+Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+$za = [System.IO.Compression.ZipFile]::Open($zip, 'Create')
+try {
+  Get-ChildItem $stage -Recurse -File | ForEach-Object {
+    $nom = $_.FullName.Substring($stage.Length + 1).Replace('\', '/')
+    [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $_.FullName, $nom, 'Optimal') | Out-Null
+  }
+} finally { $za.Dispose() }
 '{0}  {1:N1} Mo' -f $zip, ((Get-Item $zip).Length / 1MB)
 Get-ChildItem $stage -Recurse -File | Where-Object { $_.Extension -in '.exe', '.dll' } | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash, $_.FullName.Substring($stage.Length + 1) }
