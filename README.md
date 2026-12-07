@@ -62,6 +62,7 @@ Modifiables dans `controls-azerty.ini` / `controls-qwerty.ini` ou en jeu (F10 > 
 | Fichier | Rôle |
 |---|---|
 | `bin\larp.exe` | larp 1.2.3 + patch GTX10 (sources : [`larp/`](larp), 2e commit) |
+| `bin\shader-replace\` | shaders de remplacement de larp compilés avec le patch (ceux du zip larp d'origine ne vont qu'avec son exe) |
 | `bin\d3d12.dll`, `bin\meshemu\` | patch mesh shaders (sources : [`meshemu/`](meshemu)) |
 | `bin\fsr\` | AMD FSR 3.1 à la place du FSR4 du jeu (image noire sinon) |
 | `Jouer-GTX10.cmd` | lanceur : carte, clavier, langue, programmes écartés, réglages |

@@ -12,7 +12,7 @@ Cloner le dépôt **hors de ton profil** (ex. `C:\gtx10`) : larp grave le dossie
 ## Commandes
 
 ```powershell
-.\outils\compiler-larp.ps1      # larp.exe -> paquet\bin (5-10 min, plus au premier build)
+.\outils\compiler-larp.ps1      # larp.exe -> paquet\bin, et ses shaders de remplacement -> larp\target\shader-replace (5-10 min)
 .\outils\compiler-meshemu.ps1   # d3d12.dll + meshemu-conv.exe -> paquet\bin
 .\outils\valider-shaders.ps1    # compile a blanc le HLSL de ambient.rs (secondes)
 .\outils\paquet.ps1 -Fsr <dossier FSR 3.1> -MeshemuOutils <dossier tools d'une release meshemu>

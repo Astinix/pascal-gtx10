@@ -9,12 +9,16 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path "$PSScriptRoot\..").Path
 $p = Join-Path $root 'paquet'
-foreach ($need in "$p\bin\larp.exe", "$p\bin\d3d12.dll", "$p\bin\meshemu\tools\meshemu-conv.exe") { if (-not (Test-Path $need)) { throw "manque $need : lancer compiler-larp.ps1 et compiler-meshemu.ps1" } }
+foreach ($need in "$p\bin\larp.exe", "$p\bin\d3d12.dll", "$p\bin\meshemu\tools\meshemu-conv.exe", "$root\larp\target\shader-replace") { if (-not (Test-Path $need)) { throw "manque $need : lancer compiler-larp.ps1 et compiler-meshemu.ps1" } }
 $stage = Join-Path $p 'Larp'
 if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Force "$stage\bin\meshemu\tools", "$stage\bin\fsr" | Out-Null
 robocopy "$root\jeu" $stage /E /NFL /NDL /NJH /NJS /NP | Out-Null
 Copy-Item "$p\bin\larp.exe", "$p\bin\d3d12.dll" "$stage\bin\"
+# Shaders de remplacement de larp compiles avec le patch (build.rs -> larp\target\shader-replace) : ils remplacent
+# ceux du zip larp d'origine, faits pour l'exe d'origine (sinon : « a host command list did not close » en jeu).
+New-Item -ItemType Directory -Force "$stage\bin\shader-replace" | Out-Null
+Copy-Item "$root\larp\target\shader-replace\*" "$stage\bin\shader-replace\"
 Copy-Item "$p\bin\meshemu\tools\meshemu-conv.exe" "$stage\bin\meshemu\tools\"
 foreach ($f in 'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md', 'CHANGELOG.md') { Copy-Item "$root\meshemu\$f" "$stage\bin\meshemu\" }
 Copy-Item "$MeshemuOutils\dxcompiler.dll", "$MeshemuOutils\meshemu-conv-licenses.txt" "$stage\bin\meshemu\tools\"

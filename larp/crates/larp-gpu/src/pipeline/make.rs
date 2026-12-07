@@ -1586,6 +1586,35 @@ fn next() -> Arc<Pending> {
     }
 }
 
+/// Whether the workers only the hold has ([`hold_workers_for`]) work now:
+/// while the title is held at its menu, and while it stands on its loading
+/// screen until its second batch is made ([`wait_until_all_made`]); it
+/// draws nothing then either. In play they wait aside.
+fn extra_wanted() -> bool {
+    holding_input() || AT_PHASES.load(Ordering::Relaxed)
+}
+
+/// [`next`] for one of those workers: `None` as soon as they are no longer
+/// wanted ([`extra_wanted`]), so that none takes a pipeline in play. A
+/// wake it got and did not use is passed on to a steady worker.
+fn next_extra() -> Option<Arc<Pending>> {
+    let mut queue = QUEUE.lock().unwrap_or_else(|e| e.into_inner());
+    loop {
+        if !extra_wanted() {
+            drop(queue);
+            AVAILABLE.notify_one();
+            return None;
+        }
+        if let Some(p) = queue.pop() {
+            return Some(p);
+        }
+        queue = AVAILABLE
+            .wait_timeout(queue, Duration::from_millis(100))
+            .map(|(q, _)| q)
+            .unwrap_or_else(|e| e.into_inner().0);
+    }
+}
+
 /// How many workers make pipelines: three quarters of the logical
 /// processors, 2 to 24. A worker is busy for the whole of a compile (the
 /// driver's compiler runs on the calling thread), and the whole set is
@@ -1601,7 +1630,8 @@ fn next() -> Arc<Pending> {
 ///
 /// Fewer on a PC with less memory ([`default_workers_for`]), and more
 /// while the title is held at its menu ([`hold_workers_for`]): the second
-/// count, of which those past the first leave when the hold ends.
+/// count, of which those past the first wait aside when the hold ends and
+/// work again while the title waits for its second batch ([`extra_wanted`]).
 /// `LARP_PRELOAD_THREADS` (or `LARP_PRELOAD_CPU`) sets one count for both:
 /// `low`, `medium`, `high`, `max` or a number. `LARP_PRELOAD_THREADS_MENU`
 /// (same values) then sets the count while held alone, never below the
@@ -1714,13 +1744,31 @@ fn workers() -> bool {
             }
             let spawned = builder.spawn(move || {
                     let mut raised: Option<bool> = None;
+                    let mut parked = false;
                     loop {
-                        if leaves(i, steady, holding_input()) {
-                            WORKERS.fetch_sub(1, Ordering::Relaxed);
-                            return;
+                        // Those only the hold has wait aside in play and come
+                        // back for the second batch ([`extra_wanted`]).
+                        if leaves(i, steady, extra_wanted()) {
+                            if !parked {
+                                parked = true;
+                                WORKERS.fetch_sub(1, Ordering::Relaxed);
+                            }
+                            std::thread::sleep(Duration::from_millis(100));
+                            continue;
+                        }
+                        if parked {
+                            parked = false;
+                            WORKERS.fetch_add(1, Ordering::Relaxed);
                         }
                         let asked = Instant::now();
-                        let p = next();
+                        let p = if i >= steady {
+                            match next_extra() {
+                                Some(p) => p,
+                                None => continue,
+                            }
+                        } else {
+                            next()
+                        };
                         // Below the title's own threads (loading, recording),
                         // but not while it is held at its menu, where it has
                         // little to do ([`raise_in_hold`]).
