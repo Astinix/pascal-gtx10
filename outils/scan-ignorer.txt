@@ -1,0 +1,10 @@
+# Faux positifs du code amont (exemples dans des commentaires, identifiants publics). Motifs -like.
+C:\Users\{user}
+C:\Users\<user>
+C:\Users\..*
+C:\Users\someone
+*@iris.radicle.network
+*@source.word*
+C:\Users\<toi>*
+C:\Users\<nom>*
+

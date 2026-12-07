@@ -1,0 +1,18 @@
+# Rien du jeu ni de ses shaders compiles (pipelines, meshemu cache/dump) : contenu protege et propre a chaque carte/pilote.
+/paquet/
+/target*/
+**/target/
+*.log
+*.pdb
+jeu/bin/*.exe
+jeu/bin/*.dll
+jeu/bin/fsr/
+jeu/bin/meshemu/cache/
+jeu/bin/meshemu/dump/
+jeu/bin/meshemu/tools/
+jeu/config-gtx10.cmd
+jeu/ambient-live.txt
+outils/motifs-perso.txt
+
+/captures/
+

@@ -1,0 +1,31 @@
+Pack GTX10 pour larp 1.2.3 - cartes NVIDIA GTX 10 (Pascal : 1050 a 1080 Ti)
+============================================================================
+
+Installation
+1. Telecharger larp-v1.2.3-windows-FULL.zip depuis https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3
+   et l'extraire, par exemple dans C:\Larp (pas dans un dossier synchronise OneDrive).
+2. Extraire ce zip PAR-DESSUS C:\Larp (remplacer les fichiers : bin\larp.exe est remplace).
+3. Lancer Jouer-GTX10.cmd. Au premier lancement il demande :
+   - le dossier du jeu (celui qui contient game_scarlett_master.exe) ;
+   - le clavier : A = AZERTY (defaut), Q = QWERTY ;
+   - la langue de larp : F = francais (defaut), E = english.
+   Reponses gardees dans config-gtx10.cmd (le supprimer pour reposer les questions).
+
+Premier lancement
+- larp compile les pipelines de la carte : 20 a 30 min la premiere fois (et apres une mise a jour du pilote).
+  Les gels de plusieurs secondes en jeu disparaissent une fois les decors vus une fois.
+- Ecran "Selecteur de profil" : Entree.
+- Rien du jeu n'est fourni ni modifie.
+
+En jeu
+- F10 : menu de larp (graphismes, echelle de rendu, langue, commandes). Apres F10, appuyer sur F6 pour
+  rendre la souris au jeu.
+- F9 : panneau de performance.
+- ambient-live.txt : reglages de la lumiere, pris en compte sans relancer (voir docs\REGLAGES.md du depot).
+
+Attendu sur une GTX 1080 : 15 a 22 img/s en rendu 0.4 (768x432 remonte en 1920x1080 par FSR 3.1).
+Processeur avec AVX2 requis (d3d12.dll).
+
+Sources, scripts de compilation et methode de test : voir le depot GitHub du pack.
+Licences : larp et meshemu sont sous GPL-3.0 (LICENSE-larp.txt, bin\meshemu\LICENSE) ;
+FSR 3.1 : licence AMD (bin\fsr\license.md) ; DXC : bin\meshemu\tools\dxc-licenses.

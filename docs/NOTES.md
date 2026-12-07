@@ -1,0 +1,40 @@
+# Notes techniques (ce qu'on a mesuré)
+
+Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu FSR 3.1 à 0.4. Les chiffres d'img/s viennent du panneau de larp (F9) ou de son log.
+
+## Performance
+
+- **La carte est le plafond** : la ligne du log « the card about N% busy » est à 95–100 % et suit les img/s. ~41–50 ms de GPU par image → 15–22 img/s.
+- Les img/s suivent le **nombre de draws**, pas les pixels : ~20 % seulement du temps dépend de la résolution interne. Échelle 0.333 : +3 % (feuillage en blocs) ; 0.5 : −8 %.
+- L'émulation des mesh shaders (d3d12.dll) prend 1/3 à 40 % du temps GPU. `meshemu\wave-reads-all.txt` fait passer ~950 paires de la voie lente (compute + barrière + draw) à la voie « corner » (un draw) : +23 % chez Jason. `bin\meshemu-corner-maj.ps1` (lancé par le lanceur) convertit les paires vues aux parties précédentes.
+- Réglages F10 « bas » : chacun ±1–7 %. Ensemble : ~+4 %.
+- `LARP_PRELOAD_THREADS` au-delà de 2 : le pilote (nvwgf2umx.dll) plante parfois en compilant.
+- Chaque changement F10 marqué « (reset) » recrée les cibles de rendu : la VRAM monte (5,2 → 7,3 Go après ~20) puis 3 img/s. Relancer après une dizaine de changements.
+
+## Image
+
+- **Grain blanc / parquet blanc / tee-shirt bizarre en intérieur** : 3 programmes d'éclairage indirect parcourent des structures RT que rien ne construit et lisent n'importe quoi. Sautés par le lanceur (`LARP_SKIP_PIPELINES=f22a…,b58e…,f607…`), mêmes img/s.
+- **Diffusion sous-surface** medium = grain blanc en bas des vêtements en mouvement ; low = propre.
+- **Intérieurs noirs** sans RT : lumière de substitution (`ambient.rs`, portée de VIctory-Hydra), voir [REGLAGES.md](REGLAGES.md).
+- **Éclairage dehors qui suivait l'écran en roulant** : le plancher (6 × l'estimation) passait au-dessus de la lumière du ciel du jeu. `knee` n'abaisse plus que ce plancher.
+- **Bas d'écran noir / vue plongeante noire** : le plafond `most=4` écrasait la lumière du jeu quand l'écran est sombre. `most=12`.
+- **Coins noirs la nuit sans lampe** : l'estimation y est quasi nulle (rien à l'écran pour l'alimenter) ; ni `most` ni `least` n'y font rien. Plancher absolu `night=0.05`.
+- **Exposition** : l'EV de larp multipliait l'image finie puis coupait → blanc brûlé à +0.5. Épaule douce (`evsoft`).
+
+## Défauts connus (non corrigés)
+
+- **Parquet brillant de jour** (voile blanc granuleux) : reflet du ciel par les rayons de reflet qui ratent tous sans RT. Ni `most`, ni `ambient`, ni `raymiss`, ni `specular` n'y changent rien. Sauter au lancement `6d7fe7745ab9c6d8` (RaytraceVBuffer) + `3592426e3e9142d8` (Primary_Gather) rend le parquet mat **mais abîme l'eau** (plaques sombres bavées) : l'eau passe aussi par ces programmes. `17e736204a05a105` (PrefilterRadianceMips) : aucun effet. Piste : décider par pixel dedans/dehors dans un hook de reflets.
+- **Points violets / bleus / verts sur la végétation aux jumelles** : présents avec tous les substituts coupés (ambient, specular, raymiss, night à 0) → rendu du jeu traduit, pas nos réglages.
+- **Blocs sur l'eau par intermittence** : programmes 64 voies sur des vagues de 32 voies dans le traducteur ; VIctory-Hydra corrige ça (`VICTORY_LOOPS_WAVE`), pas encore porté.
+- Transitoire ~1 s sombre + points lumineux après une désocclusion (accumulation du jeu).
+- Compresseurs de textures BC1/BC3 (`CS_CompressBC1Mip0`, `CS_CompressBC3Mip0`) refusés par le compilateur NVIDIA en 1.2.3.
+
+## Plantages vus
+
+- `DXGI_ERROR_DEVICE_HUNG` (0x887A0006) + nvlddmkm 13/153 avec VRAM ~6,9 Go : larp ≥ 1.1.12 baisse le budget de streaming sur les cartes < 10 Go. Si ça revient : `Jouer-GTX10.cmd dred` (le log nomme la commande fautive ; −25 % d'img/s).
+- Xid 13 « TEX LAYOUT » : un shader lit une texture avec un descripteur de mauvaise dimension.
+- Sortie 1280x720 + FSR4 du jeu : division par zéro. Le pack force 1920x1080 et FSR 3.1.
+
+## Lossless Scaling (génération d'images sur une 2e carte)
+
+Profil qui marche : LSFG 3, adaptatif 30, flow scale 100, capture DXGI, génération sur la 2e carte. À 15–22 img/s de base, les mouvements rapides de caméra déforment (il faut 30–40 vraies images/s pour bien faire). Essais possibles : Queue target 1, ou X2 fixe.
