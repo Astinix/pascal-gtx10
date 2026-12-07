@@ -8,3 +8,7 @@ C:\Users\someone
 C:\Users\<toi>*
 C:\Users\<nom>*
 
+c:\users\[?]*
+
+*@dx.op.*
+

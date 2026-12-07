@@ -24,4 +24,4 @@ foreach ($root in $Chemins) {
     if ($hits.Count) { $found += $hits.Count; '{0} : {1}' -f $f.FullName, (($hits | Select-Object -First 5) -join ' | ') }
   }
 }
-if ($found) { "$found trouvaille(s) : a corriger avant de publier."; exit 1 } else { 'Rien de personnel trouve.' }
+if ($found) { "$found trouvaille(s) : a corriger avant de publier."; exit 1 } else { 'Rien de personnel trouve.'; exit 0 }
