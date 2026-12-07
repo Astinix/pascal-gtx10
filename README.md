@@ -2,9 +2,22 @@
 
 *[English](README.en.md)*
 
-Un pack pour [larp](https://github.com/gamingwithhomie/larp) 1.2.3 qui rend le jeu jouable sur les **GTX 1050 à 1080 Ti**, cartes sans mesh shaders ni ray tracing matériel : émulation des mesh shaders, rayons qui ratent proprement, lumière indirecte de substitution réglable en direct, exposition douce, réglages graphiques adaptés, lanceur AZERTY/QWERTY et français/anglais.
+Un pack pour [larp](https://github.com/gamingwithhomie/larp) 1.2.3 qui rend le jeu jouable sur une **GTX 1080**, carte sans mesh shaders ni ray tracing matériel : émulation des mesh shaders, rayons qui ratent proprement, lumière indirecte de substitution réglable en direct, exposition douce, réglages graphiques adaptés, lanceur AZERTY/QWERTY et français/anglais.
 
-Testé sur une GTX 1080 8 Go : **15 à 22 img/s** en rendu 0.4 (768x432 remonté en 1920x1080 par FSR 3.1). Jour et nuit, intérieurs et extérieurs réglés.
+**Pas à l'aise avec l'informatique ? Suis le [guide pas à pas](GUIDE.md).**
+
+## Cartes
+
+Seule une **GTX 1080 8 Go** a été testée : **15 à 22 img/s** en rendu 0.4 (768x432 remonté en 1920x1080 par FSR 3.1). Jour et nuit, intérieurs et extérieurs réglés.
+
+| Carte | État |
+|---|---|
+| GTX 1080 8 Go | testée |
+| GTX 1080 Ti, 1070 Ti, 1070 (8 Go et plus) | pas testées : devrait marcher en théorie, sans garantie ; moins d'img/s sur une 1070 |
+| GTX 1060 6 Go | pas testée : peu probable (mémoire vidéo juste, image très lente) |
+| GTX 1060 3 Go, 1050 Ti, 1050 | ne marchera pas : le jeu occupe environ 5 Go de mémoire vidéo |
+
+Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pas, img/s).
 
 > Rien du jeu n'est fourni ni modifié. Les pipelines (shaders compilés) ne sont pas partagés : ce sont des dérivés du jeu, propres à chaque carte et pilote. larp les compile au premier lancement.
 
@@ -13,12 +26,13 @@ Testé sur une GTX 1080 8 Go : **15 à 22 img/s** en rendu 0.4 (768x432 remonté
 1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Pas dans un dossier synchronisé OneDrive.
 2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe` est remplacé).
 3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
+   - langue : **F**rançais (défaut) ou **E**nglish ;
    - dossier du jeu (celui qui contient `game_scarlett_master.exe`) ;
-   - clavier : **A**ZERTY (défaut) ou **Q**WERTY ;
-   - langue de larp : **F**rançais (défaut) ou **E**nglish.
+   - clavier : **A**ZERTY (défaut en français) ou **Q**WERTY (défaut en anglais).
 
    Réponses gardées dans `config-gtx10.cmd` (le supprimer pour reposer les questions).
-4. Premier lancement : larp compile les pipelines de ta carte (des dizaines de milliers ; compte **jusqu'à une heure**, une seule fois, puis après chaque mise à jour du pilote), puis écran « Sélecteur de profil » → Entrée. Les gels en jeu disparaissent une fois les décors vus.
+4. Premier lancement : larp compile environ 60 000 pipelines pour ta carte (compteur en haut de l'écran ; **de 30 min à 2 h 30**, une seule fois, puis après chaque mise à jour du pilote), puis écran « Sélecteur de profil » → Entrée. Les gels en jeu disparaissent une fois les décors vus.
+   Pendant cette attente, 6 threads compilent ; en jeu, 2 seulement (au-delà, le pilote a planté). Si le premier lancement plante, mettre `GTX10_THREADS_MENU=2` dans `config-gtx10.cmd` et relancer : ce qui est déjà compilé est gardé.
 
 Manette PlayStation (DualShock 4 / DualSense) : ajouter `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), licence zlib) dans `bin\`. Manette Xbox et clavier/souris : rien à faire.
 

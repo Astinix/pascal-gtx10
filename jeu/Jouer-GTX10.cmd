@@ -10,9 +10,18 @@ set "LARP_ROOT=%~dp0"
 if "%LARP_ROOT:~-1%"=="\" set "LARP_ROOT=%LARP_ROOT:~0,-1%"
 if not exist "%LARP_ROOT%\config-gtx10.cmd" call :configurer || exit /b 1
 call "%LARP_ROOT%\config-gtx10.cmd"
+rem Threads de compilation pendant l'attente au menu (premier lancement) ; en jeu, toujours 2 (voir plus bas).
+if not defined GTX10_THREADS_MENU set "GTX10_THREADS_MENU=6"
 set "LARP_GAME_EXE=%GTX10_JEU%\game_scarlett_master.exe"
-if not exist "%LARP_GAME_EXE%" ( echo Jeu introuvable : %LARP_GAME_EXE% & echo Corrige GTX10_JEU dans config-gtx10.cmd ou supprime ce fichier. & pause & exit /b 1 )
-if not exist "%LARP_ROOT%\bin\larp.exe" ( echo bin\larp.exe introuvable : extraire le pack dans le dossier Larp. & pause & exit /b 1 )
+if not exist "%LARP_GAME_EXE%" ( echo Jeu introuvable / game not found : "%LARP_GAME_EXE%" & echo Supprime config-gtx10.cmd et relance / delete config-gtx10.cmd and start again. & pause & exit /b 1 )
+if not exist "%LARP_ROOT%\bin\larp.exe" ( echo bin\larp.exe introuvable / not found : extraire larp puis le pack dans ce dossier / extract larp then the pack here. & pause & exit /b 1 )
+if /i "%GTX10_LANGUE%"=="en" (
+  echo First start: larp compiles about 60,000 pipelines for your card, counter at the top of the screen.
+  echo This takes from 30 minutes to 2.5 hours, only once. Leave it alone, then press Enter at the profile screen.
+) else (
+  echo Premier lancement : larp compile environ 60 000 pipelines pour ta carte, compteur en haut de l'ecran.
+  echo Compte de 30 minutes a 2 h 30, une seule fois. Laisse faire, puis Entree a l'ecran des profils.
+)
 
 rem Carte : une partie de son nom (GTX 10 par defaut ; "1080", "1070"... si deux cartes GTX 10).
 set "LARP_ADAPTER=%GTX10_CARTE%"
@@ -47,8 +56,10 @@ set "LARP_PERF_OVERLAY=1"
 set "LARP_PERF_OVERLAY_CORNER=tr"
 set "LARP_PANEL_CORNER=top-right"
 set "LARP_PERF_OVERLAY_COMPACT=1"
-rem 2 threads de compilation : au-dela, le pilote des GTX 10 plante parfois (nvwgf2umx.dll).
+rem En jeu, 2 threads de compilation : au-dela, le pilote des GTX 10 a plante (nvwgf2umx.dll).
+rem Pendant l'attente au menu (premier lancement), GTX10_THREADS_MENU (6 ; 2 si ce premier lancement plante).
 set "LARP_PRELOAD_THREADS=2"
+set "LARP_PRELOAD_THREADS_MENU=%GTX10_THREADS_MENU%"
 rem Un pipeline mesh neuf ne fige plus l'image : l'objet apparait quelques images plus tard.
 set "LARP_ASYNC_MESH=20"
 if /i "%~1"=="precompile" set "LARP_PRELOAD=1"
@@ -76,25 +87,43 @@ exit /b %RC%
 
 :configurer
 echo.
-echo  === Pack GTX10 : premiere configuration ===
+echo  === Pack GTX10 : premiere configuration / first setup ===
+echo.
+choice /c FE /t 15 /d F /m "Langue / language : [F]rancais, [E]nglish (F dans 15 s / F in 15 s)"
+if errorlevel 2 ( set "LANGUE=en" ) else ( set "LANGUE=fr" )
+if "%LANGUE%"=="en" (
+  set "Q_JEU=Game folder, the one with game_scarlett_master.exe - you can drag it here: "
+  set "Q_RIEN=No folder given."
+  set "Q_PAS=game_scarlett_master.exe not found in"
+  set "Q_CLAVIER=Keyboard: [A]ZERTY, [Q]WERTY - QWERTY in 15 s"
+  set "Q_DEF=Q"
+  set "Q_FAIT=Setup saved in config-gtx10.cmd - delete it to answer again."
+) else (
+  set "Q_JEU=Dossier du jeu, celui qui contient game_scarlett_master.exe - tu peux le glisser ici : "
+  set "Q_RIEN=Aucun dossier donne."
+  set "Q_PAS=game_scarlett_master.exe introuvable dans"
+  set "Q_CLAVIER=Clavier : [A]ZERTY, [Q]WERTY - AZERTY dans 15 s"
+  set "Q_DEF=A"
+  set "Q_FAIT=Configuration gardee dans config-gtx10.cmd - le supprimer pour reposer les questions."
+)
 echo.
 set "JEU="
-set /p "JEU=Dossier du jeu (celui qui contient game_scarlett_master.exe) : "
-if not defined JEU ( echo Aucun dossier donne. & pause & exit /b 1 )
+set /p "JEU=%Q_JEU%"
+if not defined JEU ( echo %Q_RIEN% & pause & exit /b 1 )
 set "JEU=%JEU:"=%"
 if "%JEU:~-1%"=="\" set "JEU=%JEU:~0,-1%"
-if not exist "%JEU%\game_scarlett_master.exe" ( echo game_scarlett_master.exe introuvable dans %JEU% & pause & exit /b 1 )
+if not exist "%JEU%\game_scarlett_master.exe" ( echo %Q_PAS% "%JEU%" & pause & exit /b 1 )
 echo.
-choice /c AQ /t 15 /d A /m "Clavier : [A]ZERTY ou [Q]WERTY (AZERTY dans 15 s)"
+choice /c AQ /t 15 /d %Q_DEF% /m "%Q_CLAVIER%"
 if errorlevel 2 ( set "CLAVIER=qwerty" ) else ( set "CLAVIER=azerty" )
-choice /c FE /t 15 /d F /m "Langue / language : [F]rancais ou [E]nglish (francais dans 15 s)"
-if errorlevel 2 ( set "LANGUE=en" ) else ( set "LANGUE=fr" )
 > "%LARP_ROOT%\config-gtx10.cmd" (
   echo rem Configuration du pack GTX10 ^(supprimer ce fichier pour reposer les questions^).
   echo set "GTX10_JEU=%JEU%"
   echo set "GTX10_CLAVIER=%CLAVIER%"
   echo set "GTX10_LANGUE=%LANGUE%"
   echo set "GTX10_CARTE=GTX 10"
+  echo rem Threads de compilation au premier lancement : 2 si celui-ci plante / 2 if the first start crashes.
+  echo set "GTX10_THREADS_MENU=6"
 )
-echo Configuration gardee dans config-gtx10.cmd
+echo %Q_FAIT%
 exit /b 0

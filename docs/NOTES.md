@@ -8,7 +8,7 @@ Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu 
 - Les img/s suivent le **nombre de draws**, pas les pixels : ~20 % seulement du temps dépend de la résolution interne. Échelle 0.333 : +3 % (feuillage en blocs) ; 0.5 : −8 %.
 - L'émulation des mesh shaders (d3d12.dll) prend 1/3 à 40 % du temps GPU. `meshemu\wave-reads-all.txt` fait passer ~950 paires de la voie lente (compute + barrière + draw) à la voie « corner » (un draw) : +23 % chez Jason. `bin\meshemu-corner-maj.ps1` (lancé par le lanceur) convertit les paires vues aux parties précédentes.
 - Réglages F10 « bas » : chacun ±1–7 %. Ensemble : ~+4 %.
-- `LARP_PRELOAD_THREADS` au-delà de 2 : le pilote (nvwgf2umx.dll) plante parfois en compilant.
+- `LARP_PRELOAD_THREADS` au-delà de 2 : le pilote (nvwgf2umx.dll) plantait parfois en compilant (4 et 12 testés en jeu, sur un PC dont la RAM était instable à ce moment-là). Le premier lancement à 2 threads prend ~2 h 20 (~430 pipelines/min sur un Ryzen 7 3700X). D'où `LARP_PRELOAD_THREADS_MENU` (ajouté par le patch) : `GTX10_THREADS_MENU` threads (6) pendant l'attente au menu, 2 en jeu.
 - Chaque changement F10 marqué « (reset) » recrée les cibles de rendu : la VRAM monte (5,2 → 7,3 Go après ~20) puis 3 img/s. Relancer après une dizaine de changements.
 
 ## Image

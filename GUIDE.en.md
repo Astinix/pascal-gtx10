@@ -1,0 +1,93 @@
+# Step-by-step guide
+
+*[Français](GUIDE.md)*
+
+This guide installs the GTX10 pack with no computer knowledge needed. Allow 10 minutes to install, then a long wait on the first launch.
+
+## What you need
+
+- Windows 10 or 11.
+- An NVIDIA **GTX 1080** card: the only one tested. A 1070 or 1080 Ti should work, with no guarantee. A 1050 or a 1060 3 GB will not work (see the table in the [README](README.en.md#cards)).
+- An up-to-date NVIDIA driver.
+- Your game, already installed: a folder that contains the file `game_scarlett_master.exe`.
+- **10 GB free** on drive C:.
+
+## 1. Download the two files
+
+1. Open larp's page: https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3
+   Under **Assets**, click **`larp-v1.2.3-windows-FULL.zip`**.
+2. Open the pack's page: https://github.com/cicicitroen/pascal-gtx10/releases
+   Under **Assets**, click **`GTX10-pack-v1.0-larp-1.2.3.zip`**.
+
+Both files land in your **Downloads** folder.
+
+## 2. Unblock the two files
+
+Windows sometimes blocks files that come from the Internet. For each of the two zips:
+
+1. Right-click the zip → **Properties**.
+2. At the bottom, if there is an **Unblock** box, tick it.
+3. **OK**.
+
+## 3. Extract larp
+
+1. Right-click **`larp-v1.2.3-windows-FULL.zip`** → **Extract All...**
+2. In the folder box, erase everything and type: `C:\`
+3. **Extract**.
+
+Check: the folder **`C:\Larp`** exists and contains a `bin` folder.
+
+> Do not put Larp in a folder synced by OneDrive (Desktop, Documents...).
+
+## 4. Extract the pack into Larp
+
+1. Right-click **`GTX10-pack-v1.0-larp-1.2.3.zip`** → **Extract All...**
+2. In the folder box, erase everything and type: `C:\Larp`
+3. **Extract**. If Windows asks what to do with files that already exist: **Replace the files in the destination**.
+
+Check: `C:\Larp` now contains **`Jouer-GTX10.cmd`**.
+
+## 5. First launch
+
+1. Open `C:\Larp` and double-click **`Jouer-GTX10.cmd`** ("Jouer" means "Play").
+   If a blue window says "Windows protected your PC": click **More info**, then **Run anyway**. The pack is not signed, hence the warning.
+2. A black window asks three questions:
+   - **Language**: press `E` (English) or `F` (French).
+   - **Game folder**: open your game's folder in File Explorer, **drag it into the black window**, then press `Enter`. You can also type its path.
+   - **Keyboard**: `Q` for an English keyboard (QWERTY), `A` for a French one (AZERTY).
+3. The game opens. At the top of the screen a counter shows the pipelines being compiled, up to about **60,000**.
+   **Let it run**: from 30 minutes to 2.5 hours, only once. Don't close anything. You can use the PC for light things, but don't start another game.
+4. When the counter is gone, press `Enter` on the **profile** screen. The game starts.
+
+In the first minutes of play the picture may freeze for a moment when you reach a new place. That is normal and goes away afterwards.
+
+## 6. Next times
+
+Double-click **`Jouer-GTX10.cmd`**, that's all. Start-up is quick.
+
+To quit: close the game window. If the black window stays open, close it too.
+
+## Useful keys
+
+| Key | Does |
+|---|---|
+| `F10` | larp menu (picture, controls, language) |
+| `F6` | after `F10`: gives the mouse back to the game |
+| `F9` | shows or hides the frames-per-second counter |
+
+The game keys (move, aim...) are in the [README](README.en.md#keys-keyboard--mouse-profile).
+
+## If it does not work
+
+- **"Game not found"**: delete the file `C:\Larp\config-gtx10.cmd`, run `Jouer-GTX10.cmd` again and give the right folder.
+- **The game closes by itself during the counter**:
+  1. right-click `C:\Larp\config-gtx10.cmd` → **Edit** (or **Open with** → **Notepad**);
+  2. replace `GTX10_THREADS_MENU=6` with `GTX10_THREADS_MENU=2`;
+  3. save and run again. The counter picks up where it stopped, but it takes longer.
+- **Wrong keyboard or language**: delete `C:\Larp\config-gtx10.cmd` and run again to be asked again.
+- **The picture is too slow**: `F10` → **Image** → lower the render scale.
+- **Your antivirus blocks `larp.exe` or `d3d12.dll`**: larp hooks into the game, which some antivirus programs dislike. If you took the files from the two pages in step 1, allow the `C:\Larp` folder in your antivirus.
+- **You updated the NVIDIA driver**: the counter comes back on the next launch. That is normal.
+- **PlayStation pad**: add `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases)) to `C:\Larp\bin`. An Xbox pad works as is.
+
+To report a problem: open an *Issue* on the pack's page, with your graphics card and what you see. You can attach the latest file from the `C:\Larp\logs` folder (it contains your PC's paths).

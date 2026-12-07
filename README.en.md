@@ -2,25 +2,68 @@
 
 *[Français](README.md)*
 
-A pack for [larp](https://github.com/gamingwithhomie/larp) 1.2.3 that makes the game playable on **GTX 1050 to 1080 Ti** cards, which have neither mesh shaders nor hardware ray tracing: mesh shader emulation, clean ray misses, a live-tunable indirect light stand-in, soft exposure, tuned graphics settings, and a launcher with AZERTY/QWERTY and French/English.
+A pack for [larp](https://github.com/gamingwithhomie/larp) 1.2.3 that makes the game playable on a **GTX 1080**, a card with neither mesh shaders nor hardware ray tracing: mesh shader emulation, clean ray misses, a live-tunable indirect light stand-in, soft exposure, tuned graphics settings, and a launcher with AZERTY/QWERTY and French/English.
 
-Tested on a GTX 1080 8 GB: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1).
+**Not a computer person? Follow the [step-by-step guide](GUIDE.en.md).**
+
+## Cards
+
+Only a **GTX 1080 8 GB** has been tested: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1). Day and night, indoors and outdoors tuned.
+
+| Card | Status |
+|---|---|
+| GTX 1080 8 GB | tested |
+| GTX 1080 Ti, 1070 Ti, 1070 (8 GB or more) | not tested: should work in theory, no guarantee; lower fps on a 1070 |
+| GTX 1060 6 GB | not tested: unlikely (video memory too tight, very slow) |
+| GTX 1060 3 GB, 1050 Ti, 1050 | will not work: the game uses about 5 GB of video memory |
+
+If you try another card, please report it in the repository's *Issues* (works or not, fps).
 
 > No game files are shipped or modified. Pipeline caches (compiled shaders) are not shared: they are derived from the game and specific to each card and driver. larp builds them on first launch.
 
 ## Play
 
-1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`).
-2. Download the pack zip from this repository's **Releases** and extract it **into `C:\Larp`** (replace files).
-3. Run **`Jouer-GTX10.cmd`**. First run asks for the game folder (the one with `game_scarlett_master.exe`), keyboard (**A** = AZERTY, default; **Q** = QWERTY) and larp's language (**F** = French, default; **E** = English). Answers are kept in `config-gtx10.cmd` (delete it to be asked again).
-4. First launch compiles your card's pipelines (tens of thousands; allow **up to an hour**, once, and again after a driver update); then press Enter on the profile screen. PlayStation pads: add `SDL3.dll` (SDL 3, zlib license) to `bin\`.
+1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). Not in a OneDrive-synced folder.
+2. Download the pack zip from this repository's **Releases** and extract it **into `C:\Larp`** (replace files: `bin\larp.exe` is replaced).
+3. Run **`Jouer-GTX10.cmd`**. First run asks for:
+   - language: **F**rench (default) or **E**nglish;
+   - the game folder (the one with `game_scarlett_master.exe`);
+   - keyboard: **A**ZERTY (default in French) or **Q**WERTY (default in English).
 
-In game: `F10` larp menu (then `F6` to give the mouse back to the game), `F9` performance panel. Lighting is tuned live in `ambient-live.txt` (see [docs/REGLAGES.md](docs/REGLAGES.md), French). CPU with AVX2 required.
+   Answers are kept in `config-gtx10.cmd` (delete it to be asked again).
+4. First launch: larp compiles about 60,000 pipelines for your card (counter at the top of the screen; **30 min to 2.5 hours**, once, and again after a driver update); then press Enter on the profile screen. In-game hitches go away once the scenery has been seen.
+   During that wait 6 threads compile; in game only 2 (more crashed the driver). If the first launch crashes, set `GTX10_THREADS_MENU=2` in `config-gtx10.cmd` and run again: what is already compiled is kept.
+
+PlayStation pads (DualShock 4 / DualSense): add `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), zlib license) to `bin\`. Xbox pads and keyboard/mouse: nothing to do.
+
+**In game**: `F10` larp menu (then `F6` to give the mouse back to the game), `F9` performance panel. Lighting is tuned live in `ambient-live.txt` (see [docs/REGLAGES.md](docs/REGLAGES.md), French).
+
+CPU with AVX2 required.
+
+### Keys (keyboard + mouse profile)
+
+| Action | QWERTY | AZERTY |
+|---|---|---|
+| Move | W A S D | Z Q S D |
+| Aim / shoot | right click (or Z) / left click | right click (or W) / left click |
+| Jump / climb | Shift | Shift |
+| Sprint | Ctrl | Ctrl |
+| Melee | Space | Space |
+| Crouch | R | R |
+| Cover | Q | A |
+| Enter / open | F | F |
+| Horn / lights | G / H | G / H |
+
+Change them in `controls-qwerty.ini` / `controls-azerty.ini` or in game (F10 > Controls).
 
 ## Build
 
-See [docs/COMPILER.md](docs/COMPILER.md): Rust + VS Build Tools + Windows SDK, then `outils\compiler-larp.ps1` and `outils\compiler-meshemu.ps1`.
+See [docs/COMPILER.md](docs/COMPILER.md) (French): Rust + VS Build Tools + Windows SDK, then `outils\compiler-larp.ps1` and `outils\compiler-meshemu.ps1`.
+
+## Improving the pack with Claude
+
+[CLAUDE.md](CLAUDE.md) (French) describes the method (live tuning, A/B benches on a fixed view, captures, safety rules). With Claude Code: clone, open the folder, and describe what looks wrong in the game.
 
 ## Licenses
 
-larp and meshemu: GPL-3.0. The pack (launcher, scripts, docs): GPL-3.0. FSR 3.1: AMD license.
+larp and meshemu: GPL-3.0 ([larp/LICENSE](larp/LICENSE), [meshemu/LICENSE](meshemu/LICENSE)). The pack (launcher, scripts, docs): GPL-3.0 too. FSR 3.1: AMD license. Projects we took ideas or code from: larp, VIctory-Hydra (light stand-in), AMRIATO (list of left-out mesh programs), meshemu (JamieTheAnything).

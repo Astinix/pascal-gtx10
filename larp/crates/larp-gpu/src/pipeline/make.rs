@@ -1603,26 +1603,28 @@ fn next() -> Arc<Pending> {
 /// while the title is held at its menu ([`hold_workers_for`]): the second
 /// count, of which those past the first leave when the hold ends.
 /// `LARP_PRELOAD_THREADS` (or `LARP_PRELOAD_CPU`) sets one count for both:
-/// `low`, `medium`, `high`, `max` or a number.
+/// `low`, `medium`, `high`, `max` or a number. `LARP_PRELOAD_THREADS_MENU`
+/// (same values) then sets the count while held alone, never below the
+/// other: many for the first compilation, few in play.
 fn worker_count() -> (usize, usize) {
     let logical = std::thread::available_parallelism().map_or(4, |n| n.get());
     let ram_gib = total_ram_gib();
     let default = default_workers_for(logical, ram_gib);
-    let env_val = std::env::var("LARP_PRELOAD_THREADS")
-        .or_else(|_| std::env::var("LARP_PRELOAD_CPU"))
-        .ok();
-    let asked = match env_val.as_deref().map(|s| s.trim().to_ascii_lowercase()).as_deref() {
-        Some("low") => Some((logical / 4).max(1)),
-        Some("medium" | "med") => Some((logical / 2).max(2)),
-        Some("high") => Some((logical * 3 / 4).clamp(2, 24)),
-        Some("max" | "full") => Some(logical.clamp(2, 32)),
-        Some(n) => n.parse::<usize>().ok().map(|v| v.clamp(1, 32)),
-        None => None,
+    let read = |names: &[&str]| -> Option<usize> {
+        let v = names.iter().find_map(|n| std::env::var(n).ok())?;
+        match v.trim().to_ascii_lowercase().as_str() {
+            "low" => Some((logical / 4).max(1)),
+            "medium" | "med" => Some((logical / 2).max(2)),
+            "high" => Some((logical * 3 / 4).clamp(2, 24)),
+            "max" | "full" => Some(logical.clamp(2, 32)),
+            n => n.parse::<usize>().ok().map(|v| v.clamp(1, 32)),
+        }
     };
-    let (workers, while_held) = match asked {
+    let (workers, while_held) = match read(&["LARP_PRELOAD_THREADS", "LARP_PRELOAD_CPU"]) {
         Some(n) => (n, n),
         None => (default, hold_workers_for(logical, ram_gib)),
     };
+    let while_held = read(&["LARP_PRELOAD_THREADS_MENU"]).map_or(while_held, |n| n.max(workers));
     tracing::info!(workers, while_held, logical, ram_gib = ?ram_gib, "host pipeline workers: started");
     (workers, while_held)
 }
