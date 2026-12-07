@@ -10,10 +10,10 @@ Tested on a GTX 1080 8 GB: **15–22 fps** at render scale 0.4 (768x432 upscaled
 
 ## Play
 
-1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it, e.g. to `C:\Larp`.
-2. Download the pack zip from this repository's **Releases** and extract it **over** `C:\Larp` (replace files).
+1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`).
+2. Download the pack zip from this repository's **Releases** and extract it **into `C:\Larp`** (replace files).
 3. Run **`Jouer-GTX10.cmd`**. First run asks for the game folder (the one with `game_scarlett_master.exe`), keyboard (**A** = AZERTY, default; **Q** = QWERTY) and larp's language (**F** = French, default; **E** = English). Answers are kept in `config-gtx10.cmd` (delete it to be asked again).
-4. First launch compiles pipelines for 20–30 min; then press Enter on the profile screen.
+4. First launch compiles your card's pipelines (tens of thousands; allow **up to an hour**, once, and again after a driver update); then press Enter on the profile screen. PlayStation pads: add `SDL3.dll` (SDL 3, zlib license) to `bin\`.
 
 In game: `F10` larp menu (then `F6` to give the mouse back to the game), `F9` performance panel. Lighting is tuned live in `ambient-live.txt` (see [docs/REGLAGES.md](docs/REGLAGES.md), French). CPU with AVX2 required.
 

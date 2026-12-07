@@ -3,8 +3,8 @@ Pack GTX10 pour larp 1.2.3 - cartes NVIDIA GTX 10 (Pascal : 1050 a 1080 Ti)
 
 Installation
 1. Telecharger larp-v1.2.3-windows-FULL.zip depuis https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3
-   et l'extraire, par exemple dans C:\Larp (pas dans un dossier synchronise OneDrive).
-2. Extraire ce zip PAR-DESSUS C:\Larp (remplacer les fichiers : bin\larp.exe est remplace).
+   et l'extraire dans C:\ (il contient deja un dossier Larp -> C:\Larp ; pas dans un dossier OneDrive).
+2. Extraire ce zip DANS C:\Larp (remplacer les fichiers : bin\larp.exe est remplace).
 3. Lancer Jouer-GTX10.cmd. Au premier lancement il demande :
    - le dossier du jeu (celui qui contient game_scarlett_master.exe) ;
    - le clavier : A = AZERTY (defaut), Q = QWERTY ;
@@ -12,10 +12,11 @@ Installation
    Reponses gardees dans config-gtx10.cmd (le supprimer pour reposer les questions).
 
 Premier lancement
-- larp compile les pipelines de la carte : 20 a 30 min la premiere fois (et apres une mise a jour du pilote).
+- larp compile les pipelines de la carte : jusqu'a une heure la premiere fois (et apres une mise a jour du pilote).
   Les gels de plusieurs secondes en jeu disparaissent une fois les decors vus une fois.
 - Ecran "Selecteur de profil" : Entree.
 - Rien du jeu n'est fourni ni modifie.
+- Manette PlayStation : ajouter SDL3.dll (SDL 3) dans bin\.
 
 En jeu
 - F10 : menu de larp (graphismes, echelle de rendu, langue, commandes). Apres F10, appuyer sur F6 pour

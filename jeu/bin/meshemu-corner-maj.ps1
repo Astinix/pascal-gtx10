@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 try {
   $me = Join-Path $PSScriptRoot 'meshemu'
   $dump = Join-Path $me 'dump'; $cache = Join-Path $me 'cache'; $conv = Join-Path $me 'tools\meshemu-conv.exe'
-  if (-not (Test-Path $conv)) { return }
+  if (-not (Test-Path $conv) -or -not (Test-Path $dump)) { Write-Host 'meshemu corner : rien a faire (premier lancement)'; return }
   $todo = foreach ($p in Get-ChildItem $dump -Filter *.pair -File) {
     $full = $p.BaseName
     $parts = $full -split '_'

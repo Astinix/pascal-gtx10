@@ -10,15 +10,17 @@ Testé sur une GTX 1080 8 Go : **15 à 22 img/s** en rendu 0.4 (768x432 remonté
 
 ## Jouer (sans rien compiler)
 
-1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire, par ex. dans `C:\Larp`.
-2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **par-dessus** `C:\Larp` (remplacer les fichiers).
+1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Pas dans un dossier synchronisé OneDrive.
+2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe` est remplacé).
 3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
    - dossier du jeu (celui qui contient `game_scarlett_master.exe`) ;
    - clavier : **A**ZERTY (défaut) ou **Q**WERTY ;
    - langue de larp : **F**rançais (défaut) ou **E**nglish.
 
    Réponses gardées dans `config-gtx10.cmd` (le supprimer pour reposer les questions).
-4. Premier lancement : 20 à 30 min de compilation des pipelines, puis écran « Sélecteur de profil » → Entrée.
+4. Premier lancement : larp compile les pipelines de ta carte (des dizaines de milliers ; compte **jusqu'à une heure**, une seule fois, puis après chaque mise à jour du pilote), puis écran « Sélecteur de profil » → Entrée. Les gels en jeu disparaissent une fois les décors vus.
+
+Manette PlayStation (DualShock 4 / DualSense) : ajouter `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), licence zlib) dans `bin\`. Manette Xbox et clavier/souris : rien à faire.
 
 **En jeu** : `F10` menu de larp (puis `F6` pour rendre la souris au jeu), `F9` panneau de performance. La lumière se règle sans relancer dans `ambient-live.txt` : voir [docs/REGLAGES.md](docs/REGLAGES.md).
 
