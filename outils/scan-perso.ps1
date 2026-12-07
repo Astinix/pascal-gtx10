@@ -15,7 +15,7 @@ $found = 0
 foreach ($root in $Chemins) {
   $files = if (Test-Path $root -PathType Leaf) { Get-Item $root } else { Get-ChildItem $root -Recurse -File -Force | Where-Object { $_.FullName -notmatch $skipDirs } }
   foreach ($f in $files) {
-    if ($f.Name -eq 'motifs-perso.txt') { continue }
+    if ($f.Name -in 'motifs-perso.txt', 'scan-ignorer.txt' -or $f.Extension -eq '.zip') { continue }  # zip : scanner son contenu avant compression (paquet.ps1)
     $bytes = [IO.File]::ReadAllBytes($f.FullName)
     $texts = @([Text.Encoding]::ASCII.GetString($bytes))
     if ($Binaires -or $f.Extension -in '.exe', '.dll', '.pdb', '.bin') { $texts += [Text.Encoding]::Unicode.GetString($bytes) }
