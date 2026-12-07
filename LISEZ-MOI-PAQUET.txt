@@ -14,8 +14,9 @@ Installation (guide pas a pas : GUIDE.md sur la page du pack)
 2. Extraire ce zip DANS C:\Larp (remplacer les fichiers : bin\larp.exe est remplace).
 3. Lancer Jouer-GTX10.cmd. Au premier lancement il demande :
    - la langue : F = francais (defaut), E = english ;
-   - le dossier du jeu (celui qui contient game_scarlett_master.exe ; on peut le glisser dans la fenetre).
-     L'exe doit etre d'origine : un exe modifie par un autre outil (un .stock a cote) est refuse ;
+   - le dossier du jeu (celui qui contient game_scarlett_master.exe) : l'ouvrir dans l'Explorateur et le
+     faire glisser dans la fenetre noire, puis Entree. Le jeu doit etre d'origine, pas modifie par AMRIATO
+     (son lanceur change l'exe et laisse l'original en .stock) : sinon larp le refuse ;
    - le clavier : A = AZERTY, Q = QWERTY.
    Reponses gardees dans config-gtx10.cmd (le supprimer pour reposer les questions).
 

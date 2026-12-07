@@ -27,7 +27,8 @@ Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pa
 2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe` est remplacé).
 3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
    - langue : **F**rançais (défaut) ou **E**nglish ;
-   - dossier du jeu (celui qui contient `game_scarlett_master.exe`, **d'origine** : le lanceur refuse un exe modifié par un autre outil, que larp 1.2.3 ne sait pas lancer) ;
+   - dossier du jeu (celui qui contient `game_scarlett_master.exe`) : **ouvre-le dans l'Explorateur et fais-le glisser dans la fenêtre noire**, puis Entrée ;
+   - ce jeu doit être **d'origine**, pas modifié par AMRIATO : son lanceur change `game_scarlett_master.exe` (il laisse l'original en `.stock` à côté) et larp 1.2.3 refuse alors de le lancer. Si tu utilises AMRIATO, garde une copie du jeu à part pour larp ;
    - clavier : **A**ZERTY (défaut en français) ou **Q**WERTY (défaut en anglais).
 
    Réponses gardées dans `config-gtx10.cmd` (le supprimer pour reposer les questions).

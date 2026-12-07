@@ -92,12 +92,12 @@ exit /b %RC%
 :mauvaisexe
 echo.
 if /i "%GTX10_LANGUE%"=="en" (
-  echo This game_scarlett_master.exe is not the version larp 1.2.3 knows: another tool may have modified it.
+  echo This game_scarlett_master.exe is not the version larp 1.2.3 knows: another tool, AMRIATO for instance, modified it.
   echo If a game_scarlett_master.exe.stock sits next to it, that one is the original.
   echo Use a game folder whose exe is the original, then delete config-gtx10.cmd and start again.
   echo Folder given: "%GTX10_JEU%"
 ) else (
-  echo Ce game_scarlett_master.exe n'est pas la version que larp 1.2.3 connait : un autre outil l'a peut-etre modifie.
+  echo Ce game_scarlett_master.exe n'est pas la version que larp 1.2.3 connait : un autre outil, AMRIATO par exemple, l'a modifie.
   echo S'il y a un game_scarlett_master.exe.stock a cote, c'est lui l'original.
   echo Utilise un dossier du jeu avec l'exe d'origine, puis supprime config-gtx10.cmd et relance.
   echo Dossier donne : "%GTX10_JEU%"

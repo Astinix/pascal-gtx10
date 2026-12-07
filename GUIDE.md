@@ -9,7 +9,7 @@ Ce guide installe le pack GTX10 sans rien connaître à l'informatique. Compte 1
 - Windows 10 ou 11.
 - Une carte NVIDIA **GTX 1080** : c'est la seule testée. Une 1070 ou une 1080 Ti devrait marcher, sans garantie. Une 1050 ou une 1060 3 Go ne marchera pas (voir le tableau du [README](README.md#cartes)).
 - Le pilote NVIDIA à jour.
-- Ton jeu, déjà installé : un dossier qui contient le fichier `game_scarlett_master.exe`, **non modifié**. Si un autre outil l'a modifié (il y a alors un `game_scarlett_master.exe.stock` à côté), utilise une copie du jeu intacte.
+- Ton jeu, déjà installé : un dossier qui contient le fichier `game_scarlett_master.exe`, **non modifié**. Le lanceur d'AMRIATO modifie ce fichier (il y a alors un `game_scarlett_master.exe.stock` à côté) : larp refusera ce dossier. Si tu utilises AMRIATO, garde une copie du jeu à part, jamais lancée avec AMRIATO.
 - **10 Go libres** sur le disque C:.
 
 ## 1. Télécharger les deux fichiers
@@ -80,7 +80,7 @@ Les touches du jeu (se déplacer, viser...) sont dans le [README](README.md#touc
 ## Si ça ne marche pas
 
 - **« Jeu introuvable »** : supprime le fichier `C:\Larp\config-gtx10.cmd`, relance `Jouer-GTX10.cmd` et donne le bon dossier.
-- **« n'est pas la version que larp 1.2.3 connait »** : l'exe du jeu a été modifié par un autre outil. Donne un dossier du jeu dont l'exe est d'origine (supprime `config-gtx10.cmd` puis relance).
+- **« n'est pas la version que larp 1.2.3 connait »** : l'exe du jeu a été modifié par un autre outil, AMRIATO le plus souvent. Donne un dossier du jeu dont l'exe est d'origine (supprime `config-gtx10.cmd` puis relance).
 - **Le jeu se ferme tout seul pendant le compteur** :
   1. clic droit sur `C:\Larp\config-gtx10.cmd` → **Modifier** (ou **Ouvrir avec** → **Bloc-notes**) ;
   2. remplace `GTX10_THREADS_MENU=6` par `GTX10_THREADS_MENU=2` ;
