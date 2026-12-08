@@ -31,6 +31,9 @@ Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu 
 - **Parquet brillant de jour** (voile blanc granuleux) : reflet du ciel par les rayons de reflet qui ratent tous sans RT. Ni `most`, ni `ambient`, ni `raymiss`, ni `specular` n'y changent rien. Sauter au lancement `6d7fe7745ab9c6d8` (RaytraceVBuffer) + `3592426e3e9142d8` (Primary_Gather) rend le parquet mat **mais abîme l'eau** (plaques sombres bavées) : l'eau passe aussi par ces programmes. `17e736204a05a105` (PrefilterRadianceMips) : aucun effet. Piste : décider par pixel dedans/dehors dans un hook de reflets.
 - **Lumière de jour dans la maison** (toujours là avec le pack v1.1, vu le 8/12) : intérieur de jour encore faux ; à reprendre avec le parquet ci-dessus.
 - **Téléphone invisible en pleine journée** (8/12, pack v1.1) : le téléphone du personnage ne s'affiche pas de jour, s'affiche la nuit. Non étudié (piste : exposition / substitut de jour, ou un programme refusé).
+- **Arbres et palmiers sans feuilles** (issues #7 et #8, packs v1.0 et v1.1) : piste à vérifier d'abord : `LARP_LEAVE_OUT` du lanceur écarte 34 programmes mesh lourds, dont des arbres.
+- **Sol qui scintille** (issue #8, GTX 1080) : non reproduit ici.
+- **Saccades d'une demi-seconde** (issue #8, GTX 1080 + i9-11900K) : absentes selon lui avec un autre patch « sans mesh » ; non étudié (pistes : `LARP_ASYNC_MESH`, compilation de pipelines en jeu).
 - **Points violets / bleus / verts sur la végétation aux jumelles** : présents avec tous les substituts coupés (ambient, specular, raymiss, night à 0) → rendu du jeu traduit, pas nos réglages.
 - **Blocs sur l'eau par intermittence** : programmes 64 voies sur des vagues de 32 voies dans le traducteur ; VIctory-Hydra corrige ça (`VICTORY_LOOPS_WAVE`), pas encore porté.
 - Transitoire ~1 s sombre + points lumineux après une désocclusion (accumulation du jeu).
@@ -38,9 +41,14 @@ Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu 
 
 ## Plantages vus
 
+- **1070 Ti, pack v1.1** (issue #4) : `DEVICE_HUNG` au premier vol de voiture du prologue ; avec `dred`, rien en 30 min (dred ralentit et peut masquer le problème). En attente du log d'un plantage sans dred.
 - `DXGI_ERROR_DEVICE_HUNG` (0x887A0006) + nvlddmkm 13/153 avec VRAM ~6,9 Go : larp ≥ 1.1.12 baisse le budget de streaming sur les cartes < 10 Go. Si ça revient : `Jouer-GTX10.cmd dred` (le log nomme la commande fautive ; −25 % d'img/s).
 - Xid 13 « TEX LAYOUT » : un shader lit une texture avec un descripteur de mauvaise dimension.
 - Sortie 1280x720 + FSR4 du jeu : division par zéro. Le pack force 1920x1080 et FSR 3.1.
+
+## À faire (lanceur)
+
+- **Choix « manette » au premier lancement** (issue #9) : à côté d'AZERTY / QWERTY ; avec la manette, ne pas poser `LARP_CONTROLS=mnk`, `LARP_CONTROLS_INI`, `LARP_PROMPTS=keys`, `LARP_MOUSE_CAMERA=direct`, `LARP_KEYBOARD_DRIVING=1`. Règle aussi les touches PC affichées avec une manette PS5 (issue #8). À tester en jeu avec une manette.
 
 ## Lossless Scaling (génération d'images sur une 2e carte)
 
