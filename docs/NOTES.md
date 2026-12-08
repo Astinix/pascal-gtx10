@@ -12,7 +12,7 @@ Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu 
   - Retour des joueurs (issues #1, #2, #3, #5) : sous **Windows 10**, le runtime de Windows n'a pas les barrières « enhanced » (SDK 602, ou 4 sur un vieux Windows 10) → larp ne crée aucun périphérique, le jeu ne démarre pas. Avec l'Agility SDK, ils retombent sur le plantage ; la couche de debug le masque (22 à 30 img/s sur 1080 Ti).
   - Cause (trouvée le 8/12, pack v1.1) : meshemu. Avec l'Agility SDK 1.620, chaque command list reçoit sa propre vtable, sur le tas, remplie pour le GPU : DispatchMesh y pointe vers un bout de code « non supporté » qui fait échouer le `Close` (E_FAIL) sur une carte sans mesh shaders. meshemu accrochait ses hooks vtable par vtable, avec 8 places : au-delà de 8 listes, les suivantes n'étaient plus accrochées et leurs DispatchMesh partaient tels quels. La couche de debug et DRED enveloppent les listes (une seule vtable), d'où le masquage. Correctif (`meshemu/proxy/proxy.cpp`, `HookSlot`/`OrigFor`) : une vtable est rangée par « sorte » (QueryInterface et GetType, slots 0 et 8) et par original ; une vtable de même sorte est accrochée sans nouvelle place, et son original est celui de sa sorte. Vérifié : 6 min en jeu avec l'Agility 1.620, sans couche de debug, plus de 7 millions de draws émulés.
   - Fausse piste : les barrières `SyncAfter = NONE` corrigées dans larp 1.2.5 (#2389) ne changeaient rien à ce plantage. Pour retrouver une liste refusée : build `diagnostics` + `LARP_GTX10_NOTES=1`, le log liste ses commandes et le module de son DispatchMesh (`D3D12Core.dll` = liste non accrochée).
-- larp 1.2.6 arrête le jeu (code 78) sur une carte sans `SV_Barycentrics`. Le patch continue quand meshemu est chargé, comme en 1.2.3 (les ~19 pixel shaders qui en ont besoin sont refusés un par un).
+- larp 1.2.6 arrête le jeu (code 78) sur une carte sans `SV_Barycentrics`. Le patch continue quand meshemu est chargé, comme en 1.2.3. En pratique aucun pipeline n'est refusé (0 dans 41 logs) : meshemu-conv retire les barycentriques des pixel shaders qui vont avec un mesh shader (`remove_barycentrics` : entrées interpolées par la carte, barycentriques au centre du triangle), la même méthode que le repli de darner-nomesh-patch.
 - `LARP_PRELOAD_THREADS` au-delà de 2 : le pilote (nvwgf2umx.dll) plantait parfois en compilant (4 et 12 testés en jeu, sur un PC dont la RAM était instable à ce moment-là). Le premier lancement à 2 threads prend ~2 h 20 (~430 pipelines/min sur un Ryzen 7 3700X). D'où `LARP_PRELOAD_THREADS_MENU` (ajouté par le patch) : `GTX10_THREADS_MENU` threads (6) pendant l'attente au menu, 2 en jeu.
 - Chaque changement F10 marqué « (reset) » recrée les cibles de rendu : la VRAM monte (5,2 → 7,3 Go après ~20) puis 3 img/s. Relancer après une dizaine de changements.
 
@@ -33,7 +33,7 @@ Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu 
 - **Téléphone invisible en pleine journée** (8/12, pack v1.1) : le téléphone du personnage ne s'affiche pas de jour, s'affiche la nuit. Non étudié (piste : exposition / substitut de jour, ou un programme refusé).
 - **Arbres et palmiers sans feuilles** (issues #7 et #8, packs v1.0 et v1.1) : **voulu** : `LARP_LEAVE_OUT` du lanceur reprend le préréglage « cars » d'AMRIATO (feuillages, traces de feu et leurs ombres, brume de chaleur : 34 programmes mesh). Mesuré avec AMRIATO sur la 1080 : les arbres coûtent ~20 ms par image. Les remettre = option à mesurer (img/s contre qualité).
 - **Sol qui scintille** (issue #8, GTX 1080) : non reproduit ici.
-- **Saccades d'une demi-seconde** (issue #8, GTX 1080 + i9-11900K) : absentes selon lui avec un autre patch « sans mesh » ; non étudié (pistes : `LARP_ASYNC_MESH`, compilation de pipelines en jeu).
+- **Saccades d'une demi-seconde** (issue #8, GTX 1080 + i9-11900K) : absentes selon lui avec un autre patch « sans mesh ». Cause trouvée et corrigée le 8/12 (voir le comparatif plus bas) : meshemu compilait sur le thread de rendu les pipelines dont la conversion arrivait en cours de jeu. À confirmer par lui.
 - **Points violets / bleus / verts sur la végétation aux jumelles** : présents avec tous les substituts coupés (ambient, specular, raymiss, night à 0) → rendu du jeu traduit, pas nos réglages.
 - **Blocs sur l'eau par intermittence** : programmes 64 voies sur des vagues de 32 voies dans le traducteur ; VIctory-Hydra corrige ça (`VICTORY_LOOPS_WAVE`), pas encore porté.
 - Transitoire ~1 s sombre + points lumineux après une désocclusion (accumulation du jeu).
@@ -71,6 +71,33 @@ Leur patch (cgz12345/darner-nomesh-patch : émulation mesh dans larp, repli sans
 - Saccades : chez nous, un pipeline mesh jamais vu est converti par meshemu pendant le jeu (gel de 8 s au chargement et de 3,5 s en tournant, la 1re fois avec les arbres) ; rien de tel chez eux.
 - Image : arbres identiques une fois remis ; traînées colorées du natif dans les deux. Téléphone : bug confirmé chez nous (écran gris de jour) ; chez eux la flèche haut ouvre l'appli de scan, non vérifié.
 - Leur saut des ombres lointaines : +4 à 7 %, transposable chez nous.
+
+### Hybride : ce qu'on a gardé d'eux (8/12, soir)
+
+Leur patch fusionné au nôtre (dépôt local, branches « gtx10 », « darner », « hybride »), mesuré avec les mêmes 30 s de vue fixe + 20 s de rotation, à 0.4 :
+
+| Variante | Vue fixe | Rotation | VRAM |
+|---|---|---|---|
+| Eux | 19,3 / 20,9 | 15,6 (pic 1,4 s) / 17,8 | 5,5–5,6 Go |
+| Hybride, émulation dans larp (la leur) | 19,4 / 22,2 / 22,0 | 18,1 / 19,3 / 19,1 | 5,3 Go |
+| Hybride, meshemu (la nôtre) | 23,3 | 20,6 | 4,9 Go |
+| Pack v1.1 | 23,2 | 20,4 | 4,8 Go |
+| Hybride, meshemu + ombres lointaines sautées | 24,1 (p99 74 ms) | 21,6 | 4,8 Go |
+
+- **Émulation dans larp** : 5 % sous meshemu et 0,5 Go de VRAM en plus sur une GTX 1080, et une recompilation complète des pipelines. Gardée hors du pack (branche « hybride »). À chaque lancement de leur paquet, 61 programmes compute de `bin\shader-replace` sont refusés (« Paramètre incorrect ») : leurs `.dxil` diffèrent de ceux de notre build, avec lesquels rien n'est refusé.
+- **Repli barycentriques** : déjà fait par meshemu-conv (voir Performance) : rien à prendre.
+- **Validation** (notre larp + l'option + le nouveau d3d12.dll, cache de shaders du pack recopié : 0 pipeline à refaire, monde à 97 s comme le pack) :
+
+  | Essai | Vue fixe | Rotation | VRAM |
+  |---|---|---|---|
+  | Pack v1.1 | 22,6 (p99 112 ms) | 20,9 | 4,9 Go |
+  | Option coupée | 23,1 (p99 128 ms) | 20,9 | 5,1 Go |
+  | `far` (2 essais) | 23,5 / 23,7 (p99 90 ms) | 21,4 / 21,4 | 4,8 Go |
+
+  `far` : ~600 draws mesh d'ombre en moins par image (~930 en tournant), +2 à 5 % en vue fixe, +2 % en rotation, moins de pics. Le 5e lancement a planté au chargement dans le pilote (`nvwgf2umx.dll`, tas corrompu en créant un pipeline, 4 threads de création en même temps, aucune compilation tardive en cours) : même famille que le plantage du pack au chargement.
+- **Ombres lointaines** : prises, en option (`GTX10_OMBRES=far` → `LARP_SKIP_SHADOW_MESH=far`), coupée par défaut. Atlas du soleil à 0.4 : 768x3072, 4 cascades de 768² l'une sous l'autre ; la 3e reçoit à elle seule ~70 % des draws mesh d'ombre. `far` garde les 2 premières. Corrigé au passage : leur règle lisait aussi les tranches d'un tableau d'ombres de lampes (256x256) comme des cascades et coupait l'ombre de la 3e lampe ; chez nous seules les cellules de l'atlas comptent. Rien dans la clé du cache de shaders : pas de recompilation.
+- **Saccades** : nos gels venaient de meshemu, qui compilait sur le thread de rendu les pipelines dont la conversion (en arrière-plan) arrivait en cours de jeu : 60 à 875 ms chacun, souvent plusieurs dans la même image. Ils sont maintenant compilés par un thread à part (`BuildLater` dans `proxy.cpp`) ; le draw attend sa conversion comme avant. Premier essai : 169 compilations tardives, toutes hors du rendu. `meshemu\sync-build.txt` remet l'ancien comportement (pour comparer).
+- Plantages de la soirée (RAM instable, BSOD le même jour) : 3 sur 12 lancements des variantes hybrides (pilote 0xc0000409, carte bloquée au chargement, tas corrompu dans larp à la création des pipelines), 0 sur 2 pour eux, 0 sur 2 pour le pack, 1 sur 5 pour notre build final (ci-dessus). Rien de concluant tant que la RAM n'est pas réglée ; à refaire ensuite (piste si ça reste : moins de compilations du pilote en parallèle, meshemu en ajoute une par pipeline mesh).
 
 ## Lossless Scaling (génération d'images sur une 2e carte)
 

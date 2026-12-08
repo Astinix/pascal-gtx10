@@ -400,6 +400,10 @@ pub(crate) struct State {
     /// descriptors since.
     target_views: Vec<crate::descriptor::RtvRecord>,
     depth_view: Option<crate::descriptor::RtvRecord>,
+    /// The depth texture's size when only a depth target is bound (a
+    /// shadow map), `(0, 0)` otherwise: [`State::far_shadow_mesh`] reads
+    /// the cascade from where the viewport sits in it.
+    depth_only_size: (u32, u32),
     viewports: Vec<D3D12_VIEWPORT>,
     scissors: Vec<RECT>,
     /// Reused output for the HUD's projected scissors; avoids one Vec allocation per draw.
@@ -1602,6 +1606,43 @@ fn program_of(pipeline: usize, t: &crate::pipeline::Translated) -> String {
 /// Draws recorded on the host GPU since the last frame line.
 static DRAWN: AtomicU64 = AtomicU64::new(0);
 
+/// Mesh draws to far shadow cascades left out since the last frame line
+/// ([`State::far_shadow_mesh`]).
+static SHADOW_LEFT_OUT: AtomicU64 = AtomicU64::new(0);
+
+/// `LARP_SKIP_SHADOW_MESH`: the sun's shadow cascades whose mesh draws are
+/// kept (the nearest ones), `None` for all of them (unset, `0`, `off`).
+/// `far` (or `1`, `on`) keeps two, `keep=N` keeps N, `all` none. Read once.
+fn far_shadow_keep() -> Option<u32> {
+    static KEEP: std::sync::OnceLock<Option<u32>> = std::sync::OnceLock::new();
+    *KEEP.get_or_init(|| {
+        let raw = std::env::var("LARP_SKIP_SHADOW_MESH").ok()?;
+        let v = raw.trim().to_ascii_lowercase();
+        let keep = match v.as_str() {
+            "" | "0" | "off" | "false" | "none" => None,
+            "1" | "on" | "true" | "far" | "near" | "smart" => Some(2),
+            "all" => Some(0),
+            _ => v.strip_prefix("keep=").or_else(|| v.strip_prefix("near=")).and_then(|n| n.parse().ok()),
+        };
+        match keep {
+            Some(keep) => tracing::info!(keep, "shadows: the sun's far cascades left out for mesh draws (LARP_SKIP_SHADOW_MESH)"),
+            None if !matches!(v.as_str(), "" | "0" | "off" | "false" | "none") => {
+                tracing::warn!(value = raw, "LARP_SKIP_SHADOW_MESH: not a value (off, far, all, keep=N), ignored");
+            }
+            None => {}
+        }
+        keep
+    })
+}
+
+/// The frame line's part for [`SHADOW_LEFT_OUT`], if any are left out.
+pub(crate) fn shadow_line(frames: f64) {
+    let left_out = SHADOW_LEFT_OUT.swap(0, Ordering::Relaxed);
+    if left_out != 0 && frames > 0.0 {
+        tracing::info!("shadows: {:.0} mesh draws a frame left out in far cascades", left_out as f64 / frames);
+    }
+}
+
 /// Draws run on the host so far.
 pub(crate) fn drawn() -> u64 {
     DRAWN.load(Ordering::Relaxed)
@@ -2314,6 +2355,7 @@ impl State {
             targets_set,
             target_views,
             depth_view,
+            depth_only_size,
             viewports,
             scissors,
             hud_scissors,
@@ -2375,6 +2417,7 @@ impl State {
         *targets_set = false;
         target_views.reuse();
         *depth_view = None;
+        *depth_only_size = (0, 0);
         viewports.reuse();
         scissors.reuse();
         hud_scissors.reuse();
@@ -2805,10 +2848,16 @@ impl State {
         }
         self.depth = 0;
         self.depth_state = DEPTH_WRITE;
+        self.depth_only_size = (0, 0);
         let dsv = self.depth_view.and_then(|record| {
             let texture = crate::resource::host_resource(record.resource)?;
             self.depth = record.resource as usize;
             self.depth_state = depth_state(texture, record.depth_desc().as_ref());
+            if self.targets.is_empty() && far_shadow_keep().is_some() {
+                // SAFETY: a live host texture.
+                let desc = unsafe { texture.GetDesc() };
+                self.depth_only_size = (desc.Width as u32, desc.Height);
+            }
             #[cfg(feature = "diagnostics")]
             crate::capture::note_target(record.resource);
             Some(host.dsv(texture, record.depth_desc().as_ref()))
@@ -5485,6 +5534,37 @@ impl State {
         out
     }
 
+    /// Whether this mesh draw goes to a far cascade of the sun's shadow
+    /// atlas that `LARP_SKIP_SHADOW_MESH` leaves out (counted for the frame
+    /// line). A cascade is a square cell of a depth-only target larger than
+    /// the viewport (768x3072 at low quality: four cells one above the
+    /// other, near to far); a depth-only target the viewport fills (a
+    /// lamp's shadow, a slice of an array of them) is always drawn.
+    /// Darner-nomesh-patch's `LARP_SKIP_SHADOW_MESH`, with that last rule
+    /// added: theirs also read the slice of an array of lamps' shadows as
+    /// a cascade and left the third lamp's out.
+    fn far_shadow_mesh(&self) -> bool {
+        let Some(keep) = far_shadow_keep() else {
+            return false;
+        };
+        let (w, h) = self.depth_only_size;
+        let Some(vp) = self.viewports.first() else {
+            return false;
+        };
+        if w == 0 || !(vp.Width >= 1.0 && vp.Width == vp.Height) || (w as f32) < vp.Width * 1.5 && (h as f32) < vp.Height * 1.5 {
+            return false;
+        }
+        let cols = ((w as f32 / vp.Width).round() as u32).max(1);
+        let cell = ((vp.TopLeftY / vp.Height).round().max(0.0) as u32)
+            .saturating_mul(cols)
+            .saturating_add((vp.TopLeftX / vp.Width).round().max(0.0) as u32);
+        if cell < keep {
+            return false;
+        }
+        SHADOW_LEFT_OUT.fetch_add(1, Ordering::Relaxed);
+        true
+    }
+
     /// Runs a mesh dispatch of `x` groups on the host (the title's mesh
     /// programs are one-dimensional).
     pub(crate) fn dispatch_mesh(&mut self, list: &HostList, x: u32) {
@@ -5501,6 +5581,9 @@ impl State {
         } else {
             x
         };
+        if self.far_shadow_mesh() {
+            return;
+        }
         #[cfg(feature = "diagnostics")]
         self.trace("mesh", x, 0);
         let ran = self.prepare_for(list, false, true)
@@ -7311,6 +7394,9 @@ impl State {
             },
             None => None,
         };
+        if kind == MESH && self.far_shadow_mesh() {
+            return true;
+        }
         let Some(signature) = matches!(kind, DRAW | INDEXED | DISPATCH | MESH)
             .then(|| host_signature(kind, stride))
             .flatten()

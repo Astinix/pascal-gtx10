@@ -86,7 +86,7 @@ The game keys (move, aim...) are in the [README](README.en.md#keys-keyboard--mou
   2. replace `GTX10_THREADS_MENU=6` with `GTX10_THREADS_MENU=2`;
   3. save and run again. The counter picks up where it stopped, but it takes longer.
 - **Wrong keyboard or language**: delete `C:\Larp\config-gtx10.cmd` and run again to be asked again.
-- **The picture is too slow**: `F10` → **Image** → lower the render scale.
+- **The picture is too slow**: `F10` → **Image** → lower the render scale. Another gain (~3 %): add the line `set "GTX10_OMBRES=far"` at the end of `C:\Larp\config-gtx10.cmd` (distant sun shadows lose the mesh objects; remove it to go back).
 - **Your antivirus blocks `larp.exe` or `d3d12.dll`**: larp hooks into the game, which some antivirus programs dislike. If you took the files from the two pages in step 1, allow the `C:\Larp` folder in your antivirus.
 - **The game crashes after a few minutes (`DEVICE_HUNG`, `0x887A0006`)**: start it again. If it comes back, open a command window in `C:\Larp`, run `Jouer-GTX10.cmd dred` (slower, but the log names what crashed) and attach that log to an *Issue*.
 - **You updated the NVIDIA driver**: the counter comes back on the next launch. That is normal.

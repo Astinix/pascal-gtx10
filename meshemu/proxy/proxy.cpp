@@ -11,6 +11,8 @@
 #include <cstring>
 #include <cstdarg>
 #include <cstdio>
+#include <condition_variable>
+#include <deque>
 #include <mutex>
 #include <shared_mutex>
 #include <string>
@@ -693,6 +695,7 @@ static std::atomic<bool> g_dumpOn{false};
 static std::atomic<bool> g_skipNN{false}, g_fastNN{false};  // meshemu\skip-nn.txt / fast-nn.txt (see UsesDot4)
 static std::atomic<bool> g_batch{false};                    // meshemu\batch.txt (see FlushBatch)
 static std::atomic<bool> g_corner{false};                   // meshemu\corner.txt (see CornerReady)
+static std::atomic<bool> g_syncBuild{false};                // meshemu\sync-build.txt (see CornerReady)
 static std::atomic<bool> g_cornerNoDirect{false};           // meshemu\corner-nodirect.txt: direct dispatches the v10 way
 static std::atomic<int> g_cornerSync{0};                    // meshemu\corner-sync.txt: a wait before corner draws (test)
 // meshemu\skip-slow.txt: draws of pipelines whose mesh shader only converts to the slow path (the whole
@@ -743,6 +746,8 @@ static void LoadSkipList() {
     }
     g_corner = GetFileAttributesW((g_dir + L"corner.txt").c_str()) != INVALID_FILE_ATTRIBUTES;
     g_cornerNoDirect = GetFileAttributesW((g_dir + L"corner-nodirect.txt").c_str()) != INVALID_FILE_ATTRIBUTES;
+    g_syncBuild = GetFileAttributesW((g_dir + L"sync-build.txt").c_str()) != INVALID_FILE_ATTRIBUTES;
+    if (g_syncBuild) Log("late pipeline builds on the drawing thread (sync-build.txt)");
     if (g_corner && g_cornerNoDirect) Log("corner draws: not for direct dispatches (corner-nodirect.txt)");
     if (FILE* f = _wfopen((g_dir + L"corner-filter.txt").c_str(), L"rb")) {
         int v = 0;
@@ -1337,8 +1342,73 @@ static bool BuildCorner(EmuPso* e, ID3D12Device2* dev) {
     return true;
 }
 
-// Whether e draws as corners now. A pipeline whose conversion was not there when it was created is tried
-// again every few seconds (the converter runs in the background).
+// Late builds: a pipeline whose conversion was not there when it was created is built once the background
+// converter has written it. Not on the thread that records draws: one build is a driver compile of tens to
+// hundreds of milliseconds, and when the converter finishes many pipelines become ready in the same frame (the
+// game froze for 3.5 s turning the camera and 8 s after loading, GTX 1080, 2026-12-08). One builder thread
+// takes them in turn; the draws of a pipeline not built yet are dropped meanwhile, as before its conversion
+// came. meshemu\sync-build.txt: built on the recording thread as before (to compare).
+static bool BuildEmu(EmuPso* e, ID3D12Device2* dev, const char** why);
+static std::atomic<uint64_t> g_lateCorner{0}, g_lateEmu{0};
+static std::mutex g_buildMu;
+static std::condition_variable g_buildCv;
+static std::deque<std::pair<EmuPso*, bool>> g_buildQueue;  // (pipeline, corner)
+
+static bool LateCorner(EmuPso* e) {
+    bool ok = false;
+    if (ID3D12Device2* d2 = g_cornerDev.load(std::memory_order_relaxed)) ok = BuildCorner(e, d2);
+    if (ok) g_lateCorner.fetch_add(1, std::memory_order_relaxed);
+    e->cornerBuilding = false;
+    return ok;
+}
+
+static bool LateEmu(EmuPso* e) {
+    bool ok = false;
+    ID3D12Device2* d2 = nullptr;
+    if (g_emu_dev() && SUCCEEDED(g_emu_dev()->QueryInterface(IID_PPV_ARGS(&d2)))) {
+        const char* why = "";
+        ok = BuildEmu(e, d2, &why);
+        if (ok) {
+            g_lateEmu.fetch_add(1, std::memory_order_relaxed);
+            LOG_N(200, "late-built emulation for ms=%s ps=%s", e->ms.c_str(), e->ps.c_str());
+        }
+        d2->Release();
+    }
+    e->building = false;
+    return ok;
+}
+
+static void BuildLater(EmuPso* e, bool corner) {
+    static std::once_flag started;
+    std::call_once(started, [] {
+        std::thread([] {
+            for (;;) {
+                std::pair<EmuPso*, bool> job;
+                {
+                    std::unique_lock<std::mutex> lk(g_buildMu);
+                    g_buildCv.wait(lk, [] { return !g_buildQueue.empty(); });
+                    job = g_buildQueue.front();
+                    g_buildQueue.pop_front();
+                }
+                ULONGLONG t0 = GetTickCount64();
+                bool ok = job.second ? LateCorner(job.first) : LateEmu(job.first);
+                ULONGLONG ms = GetTickCount64() - t0;
+                if (ok && ms >= 50)
+                    LOG_N(100, "late %s build for ms=%s ps=%s took %llu ms (off the drawing thread)",
+                          job.second ? "corner" : "emulation", job.first->ms.c_str(), job.first->ps.c_str(),
+                          (unsigned long long)ms);
+            }
+        }).detach();
+    });
+    {
+        std::lock_guard<std::mutex> lk(g_buildMu);
+        g_buildQueue.emplace_back(e, corner);
+    }
+    g_buildCv.notify_one();
+}
+
+// Whether e draws as corners now. Not yet: a build is asked of the builder thread, again every 2 s while the
+// conversion is not there.
 static bool CornerReady(EmuPso* e) {
     if (e->cornerReady.load(std::memory_order_acquire)) return true;
     if (!g_corner.load(std::memory_order_relaxed) || e->cornerNo.load(std::memory_order_relaxed)) return false;
@@ -1346,11 +1416,10 @@ static bool CornerReady(EmuPso* e) {
     if (now < e->cornerNextTry.load(std::memory_order_relaxed)) return false;
     bool expected = false;
     if (!e->cornerBuilding.compare_exchange_strong(expected, true)) return false;
-    e->cornerNextTry = now + 5000;
-    bool ok = false;
-    if (ID3D12Device2* d2 = g_cornerDev.load(std::memory_order_relaxed)) ok = BuildCorner(e, d2);
-    e->cornerBuilding = false;
-    return ok;
+    e->cornerNextTry = now + 2000;
+    if (g_syncBuild.load(std::memory_order_relaxed)) return LateCorner(e);
+    BuildLater(e, true);
+    return false;
 }
 
 // The emulator asks before it records a mesh draw (VIctory, victory-gpu): the vertices a group of pso's
@@ -1363,24 +1432,17 @@ extern "C" UINT Meshemu_Corner(ID3D12PipelineState* pso) {
     return e && !CornerFiltered(e, true) && CornerReady(e) ? e->cornerVerts : 0;
 }
 
-// Called at draw time for pipelines that are not ready: retry every few seconds (the background converter
-// may have produced the shaders since).
+// Called at draw time for pipelines that are not ready: a build is asked of the builder thread, again every
+// 2 s (the background converter may have produced the shaders since).
 static bool TryLateBuild(EmuPso* e) {
     ULONGLONG now = GetTickCount64();
     if (now < e->nextTry.load()) return false;
     bool expected = false;
     if (!e->building.compare_exchange_strong(expected, true)) return false;
-    e->nextTry = now + 3000;
-    bool ok = false;
-    ID3D12Device2* d2 = nullptr;
-    if (g_emu_dev() && SUCCEEDED(g_emu_dev()->QueryInterface(IID_PPV_ARGS(&d2)))) {
-        const char* why = "";
-        ok = BuildEmu(e, d2, &why);
-        if (ok) Log("late-built emulation for ms=%s ps=%s", e->ms.c_str(), e->ps.c_str());
-        d2->Release();
-    }
-    e->building = false;
-    return ok;
+    e->nextTry = now + 2000;
+    if (g_syncBuild.load(std::memory_order_relaxed)) return LateEmu(e);
+    BuildLater(e, false);
+    return false;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -2231,8 +2293,10 @@ static bool CornerBind(List* self, ClState* s, EmuPso* e) {
 static void CornerCount(std::atomic<uint64_t>& which) {
     uint64_t n = which.fetch_add(1, std::memory_order_relaxed) + 1;
     if ((n & 0xffff) == 0) {
-        Log("corner draws: %llu direct, %llu indirect, %llu dropped", (unsigned long long)g_cornerDirect.load(),
-            (unsigned long long)g_cornerIndirect.load(), (unsigned long long)g_cornerSkipped.load());
+        Log("corner draws: %llu direct, %llu indirect, %llu dropped; late builds: %llu corner, %llu emulation",
+            (unsigned long long)g_cornerDirect.load(), (unsigned long long)g_cornerIndirect.load(),
+            (unsigned long long)g_cornerSkipped.load(), (unsigned long long)g_lateCorner.load(),
+            (unsigned long long)g_lateEmu.load());
         ULONGLONG now = GetTickCount64(), next = g_clsNextLog.load(std::memory_order_relaxed);
         if (now >= next && g_clsNextLog.compare_exchange_strong(next, now + 30000)) ClsLog();
     }

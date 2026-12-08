@@ -86,7 +86,7 @@ Les touches du jeu (se déplacer, viser...) sont dans le [README](README.md#touc
   2. remplace `GTX10_THREADS_MENU=6` par `GTX10_THREADS_MENU=2` ;
   3. enregistre et relance. Le compteur reprend où il en était, mais ça prend plus de temps.
 - **Mauvais clavier ou mauvaise langue** : supprime `C:\Larp\config-gtx10.cmd` et relance pour reposer les questions.
-- **L'image est trop lente** : `F10` → **Image** → baisse l'échelle de rendu.
+- **L'image est trop lente** : `F10` → **Image** → baisse l'échelle de rendu. Autre gain (~3 %) : ajoute la ligne `set "GTX10_OMBRES=far"` à la fin de `C:\Larp\config-gtx10.cmd` (les ombres du soleil au loin perdent les objets en mesh ; on la retire pour revenir).
 - **Ton antivirus bloque `larp.exe` ou `d3d12.dll`** : larp se greffe sur le jeu, ce que certains antivirus n'aiment pas. Si tu as bien pris les fichiers sur les deux pages de l'étape 1, autorise le dossier `C:\Larp` dans ton antivirus.
 - **Le jeu plante après quelques minutes (`DEVICE_HUNG`, `0x887A0006`)** : relance. Si ça revient, ouvre une fenêtre de commande dans `C:\Larp`, lance `Jouer-GTX10.cmd dred` (plus lent, mais le log nomme ce qui a planté) et joins ce log dans une *Issue*.
 - **Tu as mis à jour le pilote NVIDIA** : le compteur revient au lancement suivant. C'est normal.

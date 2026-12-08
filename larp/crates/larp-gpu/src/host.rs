@@ -15011,6 +15011,7 @@ impl Meter {
             crate::reflex::line();
             crate::cardzones::report();
             crate::shadow::memory_line();
+            crate::draw::shadow_line(line_frames);
             if let Some(report) = ON_EVERY_REPORT.get() {
                 report();
             }
