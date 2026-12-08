@@ -50,6 +50,28 @@ Tout a été mesuré sur une GTX 1080 8 Go, larp 1.2.3, sortie 1920x1080, rendu 
 
 - **Choix « manette » au premier lancement** (issue #9) : à côté d'AZERTY / QWERTY ; avec la manette, ne pas poser `LARP_CONTROLS=mnk`, `LARP_CONTROLS_INI`, `LARP_PROMPTS=keys`, `LARP_MOUSE_CAMERA=direct`, `LARP_KEYBOARD_DRIVING=1`. Règle aussi les touches PC affichées avec une manette PS5 (issue #8). À tester en jeu avec une manette.
 
+## Comparatif avec darner-nomesh-patch (8/12)
+
+Leur patch (cgz12345/darner-nomesh-patch : émulation mesh dans larp, repli sans barycentriques) appliqué sur le même larp que le nôtre et compilé avec les mêmes options. Même sauvegarde (balcon de Jason, visée W tenue, 30 s), même lanceur (sortie 1920x1080, FSR 3.1, mêmes programmes écartés), échelle imposée aux deux, essais alternés. img/s :
+
+| Essai | Nous | Eux |
+|---|---|---|
+| 0.4, sans arbres (lanceur actuel) | 21,2 / 21,3 / 20,6 | 20,5 / 19,9 / 20,5 |
+| 0.4, rotation de caméra 20 s | 19,3 (p99 115 ms) | 17,5 (p99 260 ms) |
+| 0.4, arbres remis | 18,7 puis 19,1 | 19,0 |
+| 0.4, arbres, rotation | 15,4 (gel de 3,5 s la 1re fois) puis 17,2 (p99 86 ms) | 16,3 (p99 90 ms) |
+| 0.5 | 18,4 (19,7 l'après-midi) | 19,3 |
+| 1 (natif) | 13,3 | 13,0 |
+| 0.4, ombres lointaines sautées (`LARP_SKIP_SHADOW_MESH=far`) | option absente | 21,3 (sans arbres), 20,4 (avec) |
+| 0.4, sans leurs lots de draws | — | 9,1 |
+| VRAM | 4,7–5,3 Go | 5,4–6,2 Go |
+| Plantages | 1 sur 9 lancements (pilote, nvwgf2umx, écriture à 0x80010, au chargement) | 0 sur 11 |
+
+- Performances à égalité (±5 %) : leurs lots de 32 draws compensent l'écriture des sommets en mémoire ; sans les lots, 9 img/s.
+- Saccades : chez nous, un pipeline mesh jamais vu est converti par meshemu pendant le jeu (gel de 8 s au chargement et de 3,5 s en tournant, la 1re fois avec les arbres) ; rien de tel chez eux.
+- Image : arbres identiques une fois remis ; traînées colorées du natif dans les deux. Téléphone : bug confirmé chez nous (écran gris de jour) ; chez eux la flèche haut ouvre l'appli de scan, non vérifié.
+- Leur saut des ombres lointaines : +4 à 7 %, transposable chez nous.
+
 ## Lossless Scaling (génération d'images sur une 2e carte)
 
 Profil qui marche : LSFG 3, adaptatif 30, flow scale 100, capture DXGI, génération sur la 2e carte. À 15–22 img/s de base, les mouvements rapides de caméra déforment (il faut 30–40 vraies images/s pour bien faire). Essais possibles : Queue target 1, ou X2 fixe.
