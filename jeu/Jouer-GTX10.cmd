@@ -48,6 +48,9 @@ rem Upscaler FSR 3.1 d'AMD (bin\fsr) a la place du FSR4 du jeu (image noire). Ec
 set "LARP_FSR_PATH=%LARP_ROOT%\bin\fsr"
 set "LARP_UPSCALER=fsr"
 set "LARP_SHARPENING=0.5"
+rem Runtime D3D12 de Windows, pas l'Agility SDK 1.620 du zip larp (bin\D3D12) : avec lui, sur une GTX 10,
+rem le jeu plante a l'entree en jeu ("a host command list did not close").
+set "LARP_AGILITY=0"
 rem Sans ray tracing materiel : chaque rayon rate (pas de taches arc-en-ciel).
 set "LARP_RT_MISS=1"
 rem 3 programmes d'eclairage indirect qui parcourent des structures RT que rien ne construit (grain blanc en interieur).
