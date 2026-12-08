@@ -33,7 +33,7 @@ If you try another card, please report it in the repository's *Issues* (works or
 
 ## Play
 
-1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). Not in a OneDrive-synced folder.
+1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). An SSD preferably (tests were done on an SSD); a drive other than `C:` works too (`D:\Larp`...).
 2. Download the pack zip from this repository's **Releases** and extract it **into `C:\Larp`** (replace files: `bin\larp.exe` is replaced).
 3. Run **`Jouer-GTX10.cmd`**. First run asks for:
    - language: **F**rench (default) or **E**nglish;

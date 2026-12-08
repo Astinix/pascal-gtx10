@@ -33,7 +33,7 @@ Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pa
 
 ## Jouer (sans rien compiler)
 
-1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Pas dans un dossier synchronisé OneDrive.
+1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Un SSD de préférence (tests faits sur SSD) ; un autre lecteur que `C:` marche aussi (`D:\Larp`...).
 2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe` est remplacé).
 3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
    - langue : **F**rançais (défaut) ou **E**nglish ;

@@ -37,7 +37,7 @@ Windows sometimes blocks files that come from the Internet. For each of the two 
 
 Check: the folder **`C:\Larp`** exists and contains a `bin` folder.
 
-> Do not put Larp in a folder synced by OneDrive (Desktop, Documents...).
+> Put it on an **SSD** if you can (the tests were done on one). It can be `C:\` or another drive (`D:\`, `E:\`...): just type that drive's letter instead, and read `D:\Larp` (for example) wherever this guide says `C:\Larp`.
 
 ## 4. Extract the pack into Larp
 

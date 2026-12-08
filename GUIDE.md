@@ -37,7 +37,7 @@ Windows bloque parfois les fichiers venus d'Internet. Pour chacun des deux zip :
 
 Vérifie : le dossier **`C:\Larp`** existe et contient un dossier `bin`.
 
-> Ne mets pas Larp dans un dossier synchronisé par OneDrive (Bureau, Documents...).
+> Mets-le sur un **SSD** si possible (les tests ont été faits sur un SSD). Ça peut être `C:\` ou un autre lecteur (`D:\`, `E:\`...) : tape simplement la lettre de ce lecteur, et lis `D:\Larp` (par exemple) partout où ce guide dit `C:\Larp`.
 
 ## 4. Extraire le pack dans Larp
 
