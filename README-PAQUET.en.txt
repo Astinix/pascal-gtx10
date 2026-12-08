@@ -10,7 +10,8 @@ Cards
 
 Install (step-by-step guide: GUIDE.en.md on the pack's page)
 1. Download larp-v1.2.3-windows-FULL.zip from https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3
-   and extract it to C:\ (it already holds a Larp folder -> C:\Larp; not in a OneDrive folder).
+   and extract it to C:\ (it already holds a Larp folder -> C:\Larp). An SSD preferably (tests were done
+   on an SSD); another drive works too (D:\Larp...: use its letter instead of C: from then on).
 2. Extract this zip INTO C:\Larp (replace files: bin\larp.exe and bin\shader-replace are replaced).
 3. Run Jouer-GTX10.cmd ("Jouer" means "Play"). The first run asks for:
    - the language: F = French (default), E = English;

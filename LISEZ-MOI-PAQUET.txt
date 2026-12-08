@@ -10,7 +10,8 @@ Cartes
 
 Installation (guide pas a pas : GUIDE.md sur la page du pack)
 1. Telecharger larp-v1.2.3-windows-FULL.zip depuis https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3
-   et l'extraire dans C:\ (il contient deja un dossier Larp -> C:\Larp ; pas dans un dossier OneDrive).
+   et l'extraire dans C:\ (il contient deja un dossier Larp -> C:\Larp). Un SSD de preference (tests faits
+   sur SSD) ; un autre lecteur marche aussi (D:\Larp... : remplacer C: par sa lettre dans la suite).
 2. Extraire ce zip DANS C:\Larp (remplacer les fichiers : bin\larp.exe et bin\shader-replace sont remplaces).
 3. Lancer Jouer-GTX10.cmd. Au premier lancement il demande :
    - la langue : F = francais (defaut), E = english ;
