@@ -8,7 +8,7 @@ Un pack pour [larp](https://github.com/gamingwithhomie/larp) 1.2.3 qui rend le j
 
 ## Cartes
 
-Seule une **GTX 1080 8 Go** a été testée : **15 à 22 img/s** en rendu 0.4 (768x432 remonté en 1920x1080 par FSR 3.1). Jour et nuit, intérieurs et extérieurs réglés.
+Seule une **GTX 1080 8 Go** a été testée : **15 à 22 img/s** en rendu 0.4 (768x432 remonté en 1920x1080 par FSR 3.1).
 
 | Carte | État |
 |---|---|

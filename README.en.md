@@ -8,7 +8,7 @@ A pack for [larp](https://github.com/gamingwithhomie/larp) 1.2.3 that makes the 
 
 ## Cards
 
-Only a **GTX 1080 8 GB** has been tested: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1). Day and night, indoors and outdoors tuned.
+Only a **GTX 1080 8 GB** has been tested: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1).
 
 | Card | Status |
 |---|---|
