@@ -11908,6 +11908,50 @@ impl HostList {
         }
         // SAFETY: our list.
         if let Err(e) = unsafe { self.list.Close() } {
+            // Pack GTX10: what the list held, to name the invalid command
+            // (with LARP_D3D12_DRED=1 every command, or every title program,
+            // is noted).
+            {
+                let notes = self.notes.lock().unwrap_or_else(|e| e.into_inner());
+                let pipelines = self.pipelines.lock().unwrap_or_else(|e| e.into_inner()).clone();
+                // SAFETY: a plain query of our list.
+                let kind = unsafe { self.list.GetType() }.0;
+                tracing::error!(commands = notes.len(), kind, "list that did not close: pipelines {pipelines:?}");
+                // Pack GTX10: whose DispatchMesh (slot 79) the list calls: D3D12Core.dll
+                // rather than meshemu's d3d12.dll is a list meshemu did not hook.
+                {
+                    use windows_sys::Win32::System::LibraryLoader::{
+                        GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS, GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, GetModuleFileNameW,
+                        GetModuleHandleExW,
+                    };
+                    let name = |p: *const std::ffi::c_void| -> String {
+                        let mut m = std::ptr::null_mut();
+                        // SAFETY: a lookup of the module holding the address.
+                        if unsafe { GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, p.cast(), &mut m) } == 0 {
+                            return format!("{p:?}");
+                        }
+                        let mut buf = [0u16; 260];
+                        // SAFETY: a buffer of its size.
+                        let n = unsafe { GetModuleFileNameW(m, buf.as_mut_ptr(), 260) } as usize;
+                        format!("{}+{:#x}", String::from_utf16_lossy(&buf[..n]), p as usize - m as usize)
+                    };
+                    let slots = |raw: *mut std::ffi::c_void| -> String {
+                        // SAFETY: a live COM object: its first word is its vtable.
+                        let vt = unsafe { *(raw as *const *const *const std::ffi::c_void) };
+                        // SAFETY: a command list vtable has these slots.
+                        let (s79, s80, s12) = unsafe { (*vt.add(79), *vt.add(80), *vt.add(12)) };
+                        format!("obj {raw:?} vtable {vt:?} DispatchMesh {} Barrier {} DrawInstanced {}", name(s79), name(s80), name(s12))
+                    };
+                    tracing::error!("list that did not close, as held: {}", slots(self.list.as_raw()));
+                    if let Ok(l6) = self.list.cast::<ID3D12GraphicsCommandList6>() {
+                        tracing::error!("list that did not close, as List6: {}", slots(l6.as_raw()));
+                    }
+                }
+                let from = notes.len().saturating_sub(600);
+                for (n, note) in notes.iter().enumerate().skip(from) {
+                    tracing::error!("list that did not close, command {n}: {}", note.0.chars().take(4000).collect::<String>());
+                }
+            }
             fail(format_args!(
                 "a host command list did not close ({e}): a command recorded into it was invalid"
             ));
@@ -12379,7 +12423,15 @@ impl HostList {
     #[cfg(feature = "diagnostics")]
     fn note(&self, what: impl FnOnce() -> String, range: Option<(u64, u64)>) {
         if !dred_on() {
-            crate::capture::op(std::ptr::from_ref(self) as usize, what);
+            // Pack GTX10 (diagnostics): LARP_GTX10_NOTES=1 keeps the texts
+            // without markers, for the dump of a list that does not close.
+            if std::env::var_os("LARP_GTX10_NOTES").is_some() {
+                let what = what();
+                crate::capture::op(std::ptr::from_ref(self) as usize, || what.clone());
+                self.notes.lock().unwrap_or_else(|e| e.into_inner()).push((what, range));
+            } else {
+                crate::capture::op(std::ptr::from_ref(self) as usize, what);
+            }
             return;
         }
         {

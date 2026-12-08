@@ -49,8 +49,9 @@ set "LARP_FSR_PATH=%LARP_ROOT%\bin\fsr"
 set "LARP_UPSCALER=fsr"
 set "LARP_SHARPENING=0.5"
 rem Runtime D3D12 : l'Agility SDK 1.620 du zip larp (bin\D3D12), indispensable sous Windows 10 (son runtime n'a pas les
-rem barrieres "enhanced"). Le plantage "a host command list did not close" qu'il donnait venait de barrieres invalides,
-rem corrigees dans larp 1.2.5 (#2389). LARP_AGILITY=0 reprend le runtime de Windows (Windows 11 seulement).
+rem barrieres "enhanced"). Le plantage "a host command list did not close" qu'il donnait venait de meshemu (listes non
+rem accrochees : DispatchMesh partait au pilote), corrige dans le d3d12.dll du pack v1.1. LARP_AGILITY=0 reprend le
+rem runtime de Windows (Windows 11 seulement).
 set "LARP_AGILITY="
 rem Sans ray tracing materiel : chaque rayon rate (pas de taches arc-en-ciel).
 set "LARP_RT_MISS=1"

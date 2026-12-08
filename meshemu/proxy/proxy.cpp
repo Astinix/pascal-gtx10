@@ -124,11 +124,21 @@ static std::string ShaderId(const D3D12_SHADER_BYTECODE& bc) {
 // ---------------------------------------------------------------------------------------------
 // Vtable hooking. A slot can be hooked on several distinct vtables (e.g. debug-layer wrappers),
 // so originals are looked up by the object's vtable.
+// Agility SDK 1.620 gives each command list a vtable of its own on the heap (the runtime fills it for the
+// device: some slots go straight to the driver, DispatchMesh to an "unsupported" stub that fails the list's
+// Close on a card without mesh shaders). Lists are made by the hundred, so vtables are not kept one by one:
+// a vtable is noted by its kind (QueryInterface and GetType, slots 0 and 8, never hooked) and the slot's
+// original, and one whose kind and original are already noted is hooked without a new entry. A vtable not
+// found by address takes the original of its kind.
 // ---------------------------------------------------------------------------------------------
 
+constexpr int kVtMax = 64;
+
 struct SlotTab {
-    void** vt[8] = {};
-    void* fn[8] = {};
+    void** vt[kVtMax] = {};   // the first vtable seen of each kind
+    void* qi[kVtMax] = {};    // its slot 0 (QueryInterface)
+    void* type[kVtMax] = {};  // its slot 8 (GetType for command lists; another method for other objects)
+    void* fn[kVtMax] = {};    // the slot's original
     std::atomic<int> n{0};
 };
 
@@ -139,23 +149,35 @@ static void* OrigFor(SlotTab& t, void* self) {
     int n = t.n.load(std::memory_order_acquire);
     for (int i = 0; i < n; i++)
         if (t.vt[i] == vt) return t.fn[i];
+    for (int i = 0; i < n; i++)
+        if (t.qi[i] == vt[0] && t.type[i] == vt[8]) return t.fn[i];
     return t.fn[0];
 }
 
 static void HookSlot(SlotTab& t, void* obj, int slot, void* hook) {
     void** vt = *(void***)obj;
     std::lock_guard<std::mutex> lk(g_hookMu);
+    if (vt[slot] == hook) return;
     int n = t.n.load();
-    for (int i = 0; i < n; i++)
-        if (t.vt[i] == vt) return;
-    if (n == 8 || vt[slot] == hook) return;
+    bool noted = false;
+    for (int i = 0; i < n && !noted; i++)
+        noted = t.vt[i] == vt || (t.qi[i] == vt[0] && t.type[i] == vt[8] && t.fn[i] == vt[slot]);
+    if (!noted) {
+        if (n == kVtMax) {
+            static std::atomic<bool> said{false};
+            if (!said.exchange(true)) Log("vtable hooks: %d kinds noted, vtable %p slot %d left unhooked", kVtMax, vt, slot);
+            return;
+        }
+        t.vt[n] = vt;
+        t.qi[n] = vt[0];
+        t.type[n] = vt[8];
+        t.fn[n] = vt[slot];
+    }
     DWORD old;
     VirtualProtect(&vt[slot], sizeof(void*), PAGE_EXECUTE_READWRITE, &old);
-    t.vt[n] = vt;
-    t.fn[n] = vt[slot];
     vt[slot] = hook;
     VirtualProtect(&vt[slot], sizeof(void*), old, &old);
-    t.n.store(n + 1, std::memory_order_release);
+    if (!noted) t.n.store(n + 1, std::memory_order_release);
 }
 
 #define ORIG(tab, self, Type) ((Type)OrigFor(tab, self))
