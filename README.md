@@ -1,19 +1,21 @@
-# Pack GTX10 — larp 1.2.3 sur cartes NVIDIA GTX 10 (Pascal)
+# Pack GTX10 — larp 1.2.6 sur cartes NVIDIA GTX 10 (Pascal)
 
 *[English](README.en.md)*
 
-Un pack pour [larp](https://github.com/gamingwithhomie/larp) 1.2.3 qui rend le jeu jouable sur une **GTX 1080**, carte sans mesh shaders ni ray tracing matériel : émulation des mesh shaders, rayons qui ratent proprement, lumière indirecte de substitution réglable en direct, exposition douce, réglages graphiques adaptés, lanceur AZERTY/QWERTY et français/anglais.
+Un pack pour [larp](https://github.com/larpcity/larp) 1.2.6 qui rend le jeu jouable sur une **GTX 1080**, carte sans mesh shaders ni ray tracing matériel : émulation des mesh shaders, rayons qui ratent proprement, lumière indirecte de substitution réglable en direct, exposition douce, réglages graphiques adaptés, lanceur AZERTY/QWERTY et français/anglais.
 
 **Suis le [guide pas à pas](GUIDE.md).**
 
 ## Cartes
 
-Seule une **GTX 1080 8 Go** a été testée : **15 à 22 img/s** en rendu 0.4 (768x432 remonté en 1920x1080 par FSR 3.1).
+Testée chez moi sur une **GTX 1080 8 Go** : **15 à 22 img/s** en rendu 0.4 (768x432 remonté en 1920x1080 par FSR 3.1).
 
 | Carte | État |
 |---|---|
 | GTX 1080 8 Go | testée |
-| GTX 1080 Ti, 1070 Ti, 1070 (8 Go et plus) | pas testées : devrait marcher en théorie, sans garantie ; moins d'img/s sur une 1070 |
+| GTX 1080 Ti | marche chez des joueurs (issue #3 : 22 à 30 img/s) |
+| GTX 1070 Ti | rendu correct à 15–23 img/s, mais plantage du pilote (`DEVICE_HUNG`) après 9 à 20 min chez un joueur (issue #4), en cours |
+| GTX 1070, Quadro P3000/P4000 et autres Pascal 6 Go et plus | pas testées : devrait marcher en théorie, sans garantie |
 | GTX 1060 6 Go | pas testée : peu probable (mémoire vidéo juste, image très lente) |
 | GTX 1060 3 Go, 1050 Ti, 1050 | ne marchera pas : le jeu occupe environ 5 Go de mémoire vidéo |
 
@@ -28,22 +30,24 @@ Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pa
 - Processeur avec **AVX2** (exigé par le patch mesh, `d3d12.dll`).
 - Mémoire vive : testé avec 32 Go.
 - Environ **8 Go libres** sur le disque de `C:\Larp` : larp et le pack (~0,5 Go), plus les pipelines compilés, qui grossissent en jouant (5 Go après plusieurs jours de jeu).
-- Le jeu, **d'origine** (l'exe que larp 1.2.3 connaît, voir plus bas).
+- Le jeu, **d'origine** (l'exe que larp 1.2.6 connaît, voir plus bas).
 - Rien d'autre à installer : les DLL Visual C++ sont dans le zip de larp.
 
 ## Jouer (sans rien compiler)
 
-1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Un SSD de préférence (tests faits sur SSD) ; un autre lecteur que `C:` marche aussi (`D:\Larp`...).
+1. Télécharger **`larp-v1.2.6-rc.1-windows-FULL.zip`** depuis [les releases de larp](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Un SSD de préférence (tests faits sur SSD) ; un autre lecteur que `C:` marche aussi (`D:\Larp`...).
 2. Télécharger le zip du pack dans les **Releases** de ce dépôt et l'extraire **dans `C:\Larp`** (remplacer les fichiers : `bin\larp.exe` est remplacé).
 3. Lancer **`Jouer-GTX10.cmd`**. Au premier lancement :
    - langue : **F**rançais (défaut) ou **E**nglish ;
    - dossier du jeu (celui qui contient `game_scarlett_master.exe`) : **ouvre-le dans l'Explorateur et fais-le glisser dans la fenêtre noire**, puis Entrée ;
-   - ce jeu doit être **d'origine**, pas modifié par AMRIATO : son lanceur change `game_scarlett_master.exe` (il laisse l'original en `.stock` à côté) et larp 1.2.3 refuse alors de le lancer. Si tu utilises AMRIATO, garde une copie du jeu à part pour larp ;
+   - ce jeu doit être **d'origine**, pas modifié par AMRIATO : son lanceur change `game_scarlett_master.exe` (il laisse l'original en `.stock` à côté) et larp 1.2.6 refuse alors de le lancer. Si tu utilises AMRIATO, garde une copie du jeu à part pour larp ;
    - clavier : **A**ZERTY (défaut en français) ou **Q**WERTY (défaut en anglais).
 
    Réponses gardées dans `config-gtx10.cmd` (le supprimer pour reposer les questions).
 4. Premier lancement : larp compile environ 60 000 pipelines pour ta carte (compteur en haut de l'écran ; **de 30 min à 2 h 30**, une seule fois, puis après chaque mise à jour du pilote), puis écran « Sélecteur de profil » → Entrée. Les gels en jeu disparaissent une fois les décors vus.
    Pendant cette attente, 6 threads compilent ; en jeu, 2 seulement (au-delà, le pilote a planté). Si le premier lancement plante, mettre `GTX10_THREADS_MENU=2` dans `config-gtx10.cmd` et relancer : ce qui est déjà compilé est gardé.
+
+**Mise à jour depuis le pack v1.0 (larp 1.2.3)** : renommer l'ancien dossier (`C:\Larp` → `C:\Larp-old`), refaire les étapes 1 et 2 avec les nouveaux zips, puis recopier de l'ancien dossier `data\` (sauvegardes et réglages), `config-gtx10.cmd` et `ambient-live.txt`. Les pipelines sont recompilés une fois (le cache de larp 1.2.3 ne sert plus). Sous **Windows 10**, la v1.0 ne démarrait pas : la v1.1 reprend l’Agility SDK de larp et devrait y marcher (pas encore confirmé par un joueur).
 
 Manette PlayStation (DualShock 4 / DualSense) : ajouter `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), licence zlib) dans `bin\`. Manette Xbox et clavier/souris : rien à faire.
 
@@ -69,7 +73,7 @@ Modifiables dans `controls-azerty.ini` / `controls-qwerty.ini` ou en jeu (F10 > 
 
 | Fichier | Rôle |
 |---|---|
-| `bin\larp.exe` | larp 1.2.3 + patch GTX10 (sources : [`larp/`](larp), 2e commit) |
+| `bin\larp.exe` | larp 1.2.6 + patch GTX10 (sources : [`larp/`](larp), 2e commit) |
 | `bin\shader-replace\` | shaders de remplacement de larp compilés avec le patch (ceux du zip larp d'origine ne vont qu'avec son exe) |
 | `bin\d3d12.dll`, `bin\meshemu\` | patch mesh shaders (sources : [`meshemu/`](meshemu)) |
 | `bin\fsr\` | AMD FSR 3.1 à la place du FSR4 du jeu (image noire sinon) |

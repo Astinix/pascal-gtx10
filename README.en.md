@@ -1,19 +1,21 @@
-# GTX10 pack — larp 1.2.3 on NVIDIA GTX 10 cards (Pascal)
+# GTX10 pack — larp 1.2.6 on NVIDIA GTX 10 cards (Pascal)
 
 *[Français](README.md)*
 
-A pack for [larp](https://github.com/gamingwithhomie/larp) 1.2.3 that makes the game playable on a **GTX 1080**, a card with neither mesh shaders nor hardware ray tracing: mesh shader emulation, clean ray misses, a live-tunable indirect light stand-in, soft exposure, tuned graphics settings, and a launcher with AZERTY/QWERTY and French/English.
+A pack for [larp](https://github.com/larpcity/larp) 1.2.6 that makes the game playable on a **GTX 1080**, a card with neither mesh shaders nor hardware ray tracing: mesh shader emulation, clean ray misses, a live-tunable indirect light stand-in, soft exposure, tuned graphics settings, and a launcher with AZERTY/QWERTY and French/English.
 
 **Follow the [step-by-step guide](GUIDE.en.md).**
 
 ## Cards
 
-Only a **GTX 1080 8 GB** has been tested: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1).
+Tested here on a **GTX 1080 8 GB**: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1).
 
 | Card | Status |
 |---|---|
 | GTX 1080 8 GB | tested |
-| GTX 1080 Ti, 1070 Ti, 1070 (8 GB or more) | not tested: should work in theory, no guarantee; lower fps on a 1070 |
+| GTX 1080 Ti | works for players (issue #3: 22-30 fps) |
+| GTX 1070 Ti | renders correctly at 15-23 fps, but a driver crash (`DEVICE_HUNG`) after 9-20 min for one player (issue #4), being looked at |
+| GTX 1070, Quadro P3000/P4000 and other Pascal cards with 6 GB or more | not tested: should work in theory, no guarantee |
 | GTX 1060 6 GB | not tested: unlikely (video memory too tight, very slow) |
 | GTX 1060 3 GB, 1050 Ti, 1050 | will not work: the game uses about 5 GB of video memory |
 
@@ -28,22 +30,24 @@ If you try another card, please report it in the repository's *Issues* (works or
 - A CPU with **AVX2** (required by the mesh patch, `d3d12.dll`).
 - RAM: tested with 32 GB.
 - About **8 GB free** on the drive holding `C:\Larp`: larp and the pack (~0.5 GB), plus the compiled pipelines, which grow as you play (5 GB after several days of play).
-- The game, **original** (the exe larp 1.2.3 knows, see below).
+- The game, **original** (the exe larp 1.2.6 knows, see below).
 - Nothing else to install: the Visual C++ DLLs are in larp's zip.
 
 ## Play
 
-1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). An SSD preferably (tests were done on an SSD); a drive other than `C:` works too (`D:\Larp`...).
+1. Download **`larp-v1.2.6-rc.1-windows-FULL.zip`** from [larp's releases](https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). An SSD preferably (tests were done on an SSD); a drive other than `C:` works too (`D:\Larp`...).
 2. Download the pack zip from this repository's **Releases** and extract it **into `C:\Larp`** (replace files: `bin\larp.exe` is replaced).
 3. Run **`Jouer-GTX10.cmd`**. First run asks for:
    - language: **F**rench (default) or **E**nglish;
    - the game folder (the one with `game_scarlett_master.exe`): **open it in File Explorer and drag it into the black window**, then press Enter;
-   - this game must be **original**, not modified by AMRIATO: its launcher changes `game_scarlett_master.exe` (it leaves the original as `.stock` next to it) and larp 1.2.3 then refuses to run it. If you use AMRIATO, keep a separate copy of the game for larp;
+   - this game must be **original**, not modified by AMRIATO: its launcher changes `game_scarlett_master.exe` (it leaves the original as `.stock` next to it) and larp 1.2.6 then refuses to run it. If you use AMRIATO, keep a separate copy of the game for larp;
    - keyboard: **A**ZERTY (default in French) or **Q**WERTY (default in English).
 
    Answers are kept in `config-gtx10.cmd` (delete it to be asked again).
 4. First launch: larp compiles about 60,000 pipelines for your card (counter at the top of the screen; **30 min to 2.5 hours**, once, and again after a driver update); then press Enter on the profile screen. In-game hitches go away once the scenery has been seen.
    During that wait 6 threads compile; in game only 2 (more crashed the driver). If the first launch crashes, set `GTX10_THREADS_MENU=2` in `config-gtx10.cmd` and run again: what is already compiled is kept.
+
+**Updating from pack v1.0 (larp 1.2.3)**: rename the old folder (`C:\Larp` → `C:\Larp-old`), do steps 1 and 2 again with the new zips, then copy `data\` (saves and settings), `config-gtx10.cmd` and `ambient-live.txt` from the old folder. The pipelines are compiled once more (larp 1.2.3's cache no longer applies). On **Windows 10**, v1.0 did not start: v1.1 uses larp’s Agility SDK again and should work there (not confirmed by a player yet).
 
 PlayStation pads (DualShock 4 / DualSense): add `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), zlib license) to `bin\`. Xbox pads and keyboard/mouse: nothing to do.
 

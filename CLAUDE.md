@@ -1,10 +1,10 @@
 # Méthode de travail (pour Claude Code)
 
-Ce dépôt est un pack pour larp 1.2.3 (traducteur qui fait tourner le jeu sur PC) visant les cartes **GTX 10 (Pascal)**. Le joueur décrit ce qu'il voit en jeu ; on cherche la cause, on mesure, on corrige sans casser ce qui marche.
+Ce dépôt est un pack pour larp 1.2.6 (traducteur qui fait tourner le jeu sur PC) visant les cartes **GTX 10 (Pascal)**. Le joueur décrit ce qu'il voit en jeu ; on cherche la cause, on mesure, on corrige sans casser ce qui marche.
 
 ## Disposition
 
-- `larp/` : sources de larp. 1er commit = amont 1.2.3 intact, 2e = patch GTX10. Le code qu'on touche le plus : `crates/larp-gpu/src/ambient.rs` (lumière de substitution, HLSL dans la constante `SOURCE`), `planes.rs` (exposition), `meshemu.rs`, `draw.rs`, `pipeline.rs` (skips).
+- `larp/` : sources de larp. 1er commit = amont 1.2.6-rc.1 intact, 2e = patch GTX10. Le code qu'on touche le plus : `crates/larp-gpu/src/ambient.rs` (lumière de substitution, HLSL dans la constante `SOURCE`), `planes.rs` (exposition), `meshemu.rs`, `draw.rs`, `pipeline.rs` (skips).
 - `meshemu/` : patch mesh shaders (d3d12.dll), intact.
 - `jeu/` : ce qui va dans le dossier Larp du joueur (lanceur, clavier, réglages).
 - `outils/` : compilation, banc, captures, touches, relance, scan d'infos personnelles.

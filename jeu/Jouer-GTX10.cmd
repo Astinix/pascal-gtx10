@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title larp 1.2.3 - pack GTX10 (cartes GTX 10 / Pascal)
+title larp 1.2.6 - pack GTX10 (cartes GTX 10 / Pascal)
 rem Lanceur du pack GTX10. A placer dans le dossier Larp (a cote de bin\).
 rem Premier lancement : demande le dossier du jeu, le clavier (AZERTY / QWERTY) et la langue (FR / EN),
 rem puis les garde dans config-gtx10.cmd (a modifier a la main ou a supprimer pour reposer les questions).
@@ -14,7 +14,7 @@ rem Threads de compilation pendant l'attente au menu (premier lancement) ; en je
 if not defined GTX10_THREADS_MENU set "GTX10_THREADS_MENU=6"
 set "LARP_GAME_EXE=%GTX10_JEU%\game_scarlett_master.exe"
 if not exist "%LARP_GAME_EXE%" ( echo Jeu introuvable / game not found : "%LARP_GAME_EXE%" & echo Supprime config-gtx10.cmd et relance / delete config-gtx10.cmd and start again. & pause & exit /b 1 )
-rem larp 1.2.3 ne connait qu'une version de l'exe du jeu : un autre lanceur (taille de rendu...) a pu le modifier.
+rem larp 1.2.6 ne connait qu'une version de l'exe du jeu : un autre lanceur (taille de rendu...) a pu le modifier.
 set "GTX10_EXE_OK="
 for /f %%h in ('powershell.exe -NoProfile -Command "(Get-FileHash -LiteralPath $env:LARP_GAME_EXE -Algorithm SHA256).Hash"') do if /i "%%h"=="E95020B2FA4A721DB3DF59FDECF75621730AC559D8835252F6C3B658D5A08993" set "GTX10_EXE_OK=1"
 if not defined GTX10_EXE_OK goto :mauvaisexe
@@ -48,9 +48,10 @@ rem Upscaler FSR 3.1 d'AMD (bin\fsr) a la place du FSR4 du jeu (image noire). Ec
 set "LARP_FSR_PATH=%LARP_ROOT%\bin\fsr"
 set "LARP_UPSCALER=fsr"
 set "LARP_SHARPENING=0.5"
-rem Runtime D3D12 de Windows, pas l'Agility SDK 1.620 du zip larp (bin\D3D12) : avec lui, sur une GTX 10,
-rem le jeu plante a l'entree en jeu ("a host command list did not close").
-set "LARP_AGILITY=0"
+rem Runtime D3D12 : l'Agility SDK 1.620 du zip larp (bin\D3D12), indispensable sous Windows 10 (son runtime n'a pas les
+rem barrieres "enhanced"). Le plantage "a host command list did not close" qu'il donnait venait de barrieres invalides,
+rem corrigees dans larp 1.2.5 (#2389). LARP_AGILITY=0 reprend le runtime de Windows (Windows 11 seulement).
+set "LARP_AGILITY="
 rem Sans ray tracing materiel : chaque rayon rate (pas de taches arc-en-ciel).
 set "LARP_RT_MISS=1"
 rem 3 programmes d'eclairage indirect qui parcourent des structures RT que rien ne construit (grain blanc en interieur).
@@ -86,7 +87,7 @@ if not exist "%LARP_ROOT%\logs" mkdir "%LARP_ROOT%\logs"
 rem Paires mesh vues aux parties precedentes converties en voie rapide "corner" (quelques secondes).
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%LARP_ROOT%\bin\meshemu-corner-maj.ps1"
 pushd "%LARP_ROOT%"
-powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$log = Join-Path $env:LARP_ROOT ('logs\larp-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)); Write-Host ('Log : ' + $log); & (Join-Path $env:LARP_ROOT 'bin\larp.exe') run $env:LARP_GAME_EXE --console series-s --execute 2>&1 | ForEach-Object { [string]$_ } | Tee-Object -FilePath $log; exit $LASTEXITCODE"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "$log = Join-Path $env:LARP_ROOT ('logs\larp-{0:yyyyMMdd-HHmmss}.log' -f (Get-Date)); Write-Host ('Log : ' + $log); & (Join-Path $env:LARP_ROOT 'bin\larp.exe') run $env:LARP_GAME_EXE --console series-s --execute 2>&1 | ForEach-Object -Begin { $w = New-Object IO.StreamWriter($log, $false, (New-Object Text.UTF8Encoding($false))); $w.AutoFlush = $true } -Process { $s = [string]$_; $w.WriteLine($s); $s } -End { $w.Close() }; exit $LASTEXITCODE"
 set "RC=%ERRORLEVEL%"
 popd
 if not "%RC%"=="0" pause
@@ -95,12 +96,12 @@ exit /b %RC%
 :mauvaisexe
 echo.
 if /i "%GTX10_LANGUE%"=="en" (
-  echo This game_scarlett_master.exe is not the version larp 1.2.3 knows: another tool, AMRIATO for instance, modified it.
+  echo This game_scarlett_master.exe is not the version larp 1.2.6 knows: another tool, AMRIATO for instance, modified it.
   echo If a game_scarlett_master.exe.stock sits next to it, that one is the original.
   echo Use a game folder whose exe is the original, then delete config-gtx10.cmd and start again.
   echo Folder given: "%GTX10_JEU%"
 ) else (
-  echo Ce game_scarlett_master.exe n'est pas la version que larp 1.2.3 connait : un autre outil, AMRIATO par exemple, l'a modifie.
+  echo Ce game_scarlett_master.exe n'est pas la version que larp 1.2.6 connait : un autre outil, AMRIATO par exemple, l'a modifie.
   echo S'il y a un game_scarlett_master.exe.stock a cote, c'est lui l'original.
   echo Utilise un dossier du jeu avec l'exe d'origine, puis supprime config-gtx10.cmd et relance.
   echo Dossier donne : "%GTX10_JEU%"

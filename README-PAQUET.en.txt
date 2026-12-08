@@ -1,4 +1,4 @@
-GTX10 pack for larp 1.2.3 - NVIDIA GTX 10 cards (Pascal)
+GTX10 pack for larp 1.2.6 - NVIDIA GTX 10 cards (Pascal)
 =======================================================
 (Francais : LISEZ-MOI-GTX10.txt)
 
@@ -9,7 +9,7 @@ Cards
   (the game uses about 5 GB of video memory).
 
 Install (step-by-step guide: GUIDE.en.md on the pack's page)
-1. Download larp-v1.2.3-windows-FULL.zip from https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3
+1. Download larp-v1.2.6-rc.1-windows-FULL.zip from https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1
    and extract it to C:\ (it already holds a Larp folder -> C:\Larp). An SSD preferably (tests were done
    on an SSD); another drive works too (D:\Larp...: use its letter instead of C: from then on).
 2. Extract this zip INTO C:\Larp (replace files: bin\larp.exe and bin\shader-replace are replaced).
