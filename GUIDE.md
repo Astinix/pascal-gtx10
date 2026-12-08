@@ -14,10 +14,10 @@ Ce guide installe le pack GTX10 sans rien connaître à l'informatique. Compte 1
 
 ## 1. Télécharger les deux fichiers
 
-1. Ouvre la page de larp : https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1
-   Dans la partie **Assets**, clique sur **`larp-v1.2.6-rc.1-windows-FULL.zip`**.
-2. Ouvre la page du pack : https://github.com/cicicitroen/pascal-gtx10/releases
-   Dans la partie **Assets**, clique sur **`GTX10-pack-v1.1-larp-1.2.6.zip`**.
+1. Ouvre la page du pack : https://github.com/cicicitroen/pascal-gtx10/releases
+   Prends la version la plus récente (tout en haut). Dans sa partie **Assets**, clique sur le zip du pack, **`GTX10-pack-v….zip`**.
+2. Dans le texte de cette même version, clique sur le lien vers **larp** : il ouvre la version de larp qui va avec ce pack (une autre version ne marchera pas).
+   Dans sa partie **Assets**, clique sur le zip qui finit par **`-windows-FULL.zip`** (`larp-v…-windows-FULL.zip`).
 
 Les deux fichiers arrivent dans ton dossier **Téléchargements**.
 
@@ -31,7 +31,7 @@ Windows bloque parfois les fichiers venus d'Internet. Pour chacun des deux zip :
 
 ## 3. Extraire larp
 
-1. Clic droit sur **`larp-v1.2.6-rc.1-windows-FULL.zip`** → **Extraire tout...**
+1. Clic droit sur le zip de larp, **`larp-v…-windows-FULL.zip`** → **Extraire tout...**
 2. Dans la case du dossier, efface tout et tape : `C:\`
 3. **Extraire**.
 
@@ -41,7 +41,7 @@ Vérifie : le dossier **`C:\Larp`** existe et contient un dossier `bin`.
 
 ## 4. Extraire le pack dans Larp
 
-1. Clic droit sur **`GTX10-pack-v1.1-larp-1.2.6.zip`** → **Extraire tout...**
+1. Clic droit sur le zip du pack, **`GTX10-pack-v….zip`** → **Extraire tout...**
 2. Dans la case du dossier, efface tout et tape : `C:\Larp`
 3. **Extraire**. Si Windows demande quoi faire des fichiers qui existent déjà : **Remplacer les fichiers dans la destination**.
 
@@ -80,7 +80,7 @@ Les touches du jeu (se déplacer, viser...) sont dans le [README](README.md#touc
 ## Si ça ne marche pas
 
 - **« Jeu introuvable »** : supprime le fichier `C:\Larp\config-gtx10.cmd`, relance `Jouer-GTX10.cmd` et donne le bon dossier.
-- **« n'est pas la version que larp 1.2.6 connait »** : l'exe du jeu a été modifié par un autre outil, AMRIATO le plus souvent. Donne un dossier du jeu dont l'exe est d'origine (supprime `config-gtx10.cmd` puis relance).
+- **« n'est pas la version que larp connait »** : l'exe du jeu a été modifié par un autre outil, AMRIATO le plus souvent. Donne un dossier du jeu dont l'exe est d'origine (supprime `config-gtx10.cmd` puis relance).
 - **Le jeu se ferme tout seul pendant le compteur** :
   1. clic droit sur `C:\Larp\config-gtx10.cmd` → **Modifier** (ou **Ouvrir avec** → **Bloc-notes**) ;
   2. remplace `GTX10_THREADS_MENU=6` par `GTX10_THREADS_MENU=2` ;

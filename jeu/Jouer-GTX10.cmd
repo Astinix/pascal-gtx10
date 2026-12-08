@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title larp 1.2.6 - pack GTX10 (cartes GTX 10 / Pascal)
+title larp - pack GTX10 (cartes GTX 10 / Pascal)
 rem Lanceur du pack GTX10. A placer dans le dossier Larp (a cote de bin\).
 rem Premier lancement : demande le dossier du jeu, le clavier (AZERTY / QWERTY) et la langue (FR / EN),
 rem puis les garde dans config-gtx10.cmd (a modifier a la main ou a supprimer pour reposer les questions).
@@ -14,7 +14,7 @@ rem Threads de compilation pendant l'attente au menu (premier lancement) ; en je
 if not defined GTX10_THREADS_MENU set "GTX10_THREADS_MENU=6"
 set "LARP_GAME_EXE=%GTX10_JEU%\game_scarlett_master.exe"
 if not exist "%LARP_GAME_EXE%" ( echo Jeu introuvable / game not found : "%LARP_GAME_EXE%" & echo Supprime config-gtx10.cmd et relance / delete config-gtx10.cmd and start again. & pause & exit /b 1 )
-rem larp 1.2.6 ne connait qu'une version de l'exe du jeu : un autre lanceur (taille de rendu...) a pu le modifier.
+rem larp ne connait qu'une version de l'exe du jeu : un autre lanceur (taille de rendu...) a pu le modifier.
 set "GTX10_EXE_OK="
 for /f %%h in ('powershell.exe -NoProfile -Command "(Get-FileHash -LiteralPath $env:LARP_GAME_EXE -Algorithm SHA256).Hash"') do if /i "%%h"=="E95020B2FA4A721DB3DF59FDECF75621730AC559D8835252F6C3B658D5A08993" set "GTX10_EXE_OK=1"
 if not defined GTX10_EXE_OK goto :mauvaisexe
@@ -97,12 +97,12 @@ exit /b %RC%
 :mauvaisexe
 echo.
 if /i "%GTX10_LANGUE%"=="en" (
-  echo This game_scarlett_master.exe is not the version larp 1.2.6 knows: another tool, AMRIATO for instance, modified it.
+  echo This game_scarlett_master.exe is not the version larp knows: another tool, AMRIATO for instance, modified it.
   echo If a game_scarlett_master.exe.stock sits next to it, that one is the original.
   echo Use a game folder whose exe is the original, then delete config-gtx10.cmd and start again.
   echo Folder given: "%GTX10_JEU%"
 ) else (
-  echo Ce game_scarlett_master.exe n'est pas la version que larp 1.2.6 connait : un autre outil, AMRIATO par exemple, l'a modifie.
+  echo Ce game_scarlett_master.exe n'est pas la version que larp connait : un autre outil, AMRIATO par exemple, l'a modifie.
   echo S'il y a un game_scarlett_master.exe.stock a cote, c'est lui l'original.
   echo Utilise un dossier du jeu avec l'exe d'origine, puis supprime config-gtx10.cmd et relance.
   echo Dossier donne : "%GTX10_JEU%"

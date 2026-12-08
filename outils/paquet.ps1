@@ -29,7 +29,7 @@ Copy-Item "$root\LISEZ-MOI-PAQUET.txt" "$stage\LISEZ-MOI-GTX10.txt"
 Copy-Item "$root\README-PAQUET.en.txt" "$stage\README-GTX10.txt"
 & "$PSScriptRoot\scan-perso.ps1" -Chemins $stage -Binaires
 if ($LASTEXITCODE) { throw 'infos personnelles trouvees : zip non fait' }
-$zip = Join-Path $p "GTX10-pack-v$Version-larp-1.2.6.zip"
+$zip = Join-Path $p "GTX10-pack-v$Version.zip"
 if (Test-Path $zip) { Remove-Item $zip }
 # Pas Compress-Archive : sous PowerShell 5.1 il ecrit des chemins avec \ dans le zip (hors norme, casse 7-Zip/Linux/macOS).
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem

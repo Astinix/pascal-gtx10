@@ -14,10 +14,10 @@ This guide installs the GTX10 pack with no computer knowledge needed. Allow 10 m
 
 ## 1. Download the two files
 
-1. Open larp's page: https://github.com/larpcity/larp/releases/tag/v1.2.6-rc.1
-   Under **Assets**, click **`larp-v1.2.6-rc.1-windows-FULL.zip`**.
-2. Open the pack's page: https://github.com/cicicitroen/pascal-gtx10/releases
-   Under **Assets**, click **`GTX10-pack-v1.1-larp-1.2.6.zip`**.
+1. Open the pack's page: https://github.com/cicicitroen/pascal-gtx10/releases
+   Take the latest version (at the very top). Under its **Assets**, click the pack zip, **`GTX10-pack-v….zip`**.
+2. In the text of that same version, click the link to **larp**: it opens the larp version that goes with this pack (another version will not work).
+   Under its **Assets**, click the zip ending in **`-windows-FULL.zip`** (`larp-v…-windows-FULL.zip`).
 
 Both files land in your **Downloads** folder.
 
@@ -31,7 +31,7 @@ Windows sometimes blocks files that come from the Internet. For each of the two 
 
 ## 3. Extract larp
 
-1. Right-click **`larp-v1.2.6-rc.1-windows-FULL.zip`** → **Extract All...**
+1. Right-click the larp zip, **`larp-v…-windows-FULL.zip`** → **Extract All...**
 2. In the folder box, erase everything and type: `C:\`
 3. **Extract**.
 
@@ -41,7 +41,7 @@ Check: the folder **`C:\Larp`** exists and contains a `bin` folder.
 
 ## 4. Extract the pack into Larp
 
-1. Right-click **`GTX10-pack-v1.1-larp-1.2.6.zip`** → **Extract All...**
+1. Right-click the pack zip, **`GTX10-pack-v….zip`** → **Extract All...**
 2. In the folder box, erase everything and type: `C:\Larp`
 3. **Extract**. If Windows asks what to do with files that already exist: **Replace the files in the destination**.
 
@@ -80,7 +80,7 @@ The game keys (move, aim...) are in the [README](README.en.md#keys-keyboard--mou
 ## If it does not work
 
 - **"Game not found"**: delete the file `C:\Larp\config-gtx10.cmd`, run `Jouer-GTX10.cmd` again and give the right folder.
-- **"not the version larp 1.2.6 knows"**: the game's exe was modified by another tool, most often AMRIATO. Give a game folder whose exe is the original (delete `config-gtx10.cmd`, then run again).
+- **"not the version larp knows"**: the game's exe was modified by another tool, most often AMRIATO. Give a game folder whose exe is the original (delete `config-gtx10.cmd`, then run again).
 - **The game closes by itself during the counter**:
   1. right-click `C:\Larp\config-gtx10.cmd` → **Edit** (or **Open with** → **Notepad**);
   2. replace `GTX10_THREADS_MENU=6` with `GTX10_THREADS_MENU=2`;

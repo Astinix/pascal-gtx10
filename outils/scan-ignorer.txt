@@ -13,7 +13,7 @@ c:\users\[?]*
 *@dx.op.*
 
 
-# larp 1.2.6 : exemples des tests et de ziplogs.rs, serveurs radicle publics
+# larp amont : exemples des tests et de ziplogs.rs, serveurs radicle publics
 *@rosa.radicle.network
 *@radicle.liw.fi
 *@bravo.seed.edwardh.dev
