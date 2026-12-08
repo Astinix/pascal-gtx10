@@ -37,7 +37,8 @@ In game
 - To quit: close the game window.
 
 Expected on a GTX 1080: 15-22 fps at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1).
-CPU with AVX2 required (d3d12.dll).
+Requirements: Windows 10/11 64-bit, recent NVIDIA driver (tested: 581.80), CPU with AVX2 (d3d12.dll),
+tested with 32 GB of RAM, about 8 GB free on the drive (the pipelines grow as you play).
 
 Sources, build scripts and test method: https://github.com/cicicitroen/pascal-gtx10
 Licenses: larp and meshemu are GPL-3.0 (LICENSE-larp.txt, bin\meshemu\LICENSE);

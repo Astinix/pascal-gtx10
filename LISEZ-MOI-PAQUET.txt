@@ -37,7 +37,8 @@ En jeu
 - Pour quitter : fermer la fenetre du jeu.
 
 Attendu sur une GTX 1080 : 15 a 22 img/s en rendu 0.4 (768x432 remonte en 1920x1080 par FSR 3.1).
-Processeur avec AVX2 requis (d3d12.dll).
+Prerequis : Windows 10/11 64 bits, pilote NVIDIA recent (teste : 581.80), processeur avec AVX2
+(d3d12.dll), 32 Go de RAM testes, environ 8 Go libres sur le disque (les pipelines grossissent en jouant).
 
 Sources, scripts de compilation et methode de test : https://github.com/cicicitroen/pascal-gtx10
 Licences : larp et meshemu sont sous GPL-3.0 (LICENSE-larp.txt, bin\meshemu\LICENSE) ;

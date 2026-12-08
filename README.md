@@ -21,6 +21,16 @@ Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pa
 
 > Rien du jeu n'est fourni ni modifié. Les pipelines (shaders compilés) ne sont pas partagés : ce sont des dérivés du jeu, propres à chaque carte et pilote. larp les compile au premier lancement.
 
+## Prérequis
+
+- Windows 10 ou 11, 64 bits (testé sous Windows 11).
+- Une GTX 10 (voir le tableau), avec un pilote NVIDIA récent (testé : 581.80).
+- Processeur avec **AVX2** (exigé par le patch mesh, `d3d12.dll`).
+- Mémoire vive : testé avec 32 Go.
+- Environ **8 Go libres** sur le disque de `C:\Larp` : larp et le pack (~0,5 Go), plus les pipelines compilés, qui grossissent en jouant (5 Go après plusieurs jours de jeu).
+- Le jeu, **d'origine** (l'exe que larp 1.2.3 connaît, voir plus bas).
+- Rien d'autre à installer : les DLL Visual C++ sont dans le zip de larp.
+
 ## Jouer (sans rien compiler)
 
 1. Télécharger **`larp-v1.2.3-windows-FULL.zip`** depuis [les releases de larp](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) et l'extraire dans `C:\` (le zip contient déjà un dossier `Larp` → `C:\Larp`). Pas dans un dossier synchronisé OneDrive.
@@ -38,8 +48,6 @@ Si tu essaies une autre carte, dis-le dans les *Issues* du dépôt (marche ou pa
 Manette PlayStation (DualShock 4 / DualSense) : ajouter `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), licence zlib) dans `bin\`. Manette Xbox et clavier/souris : rien à faire.
 
 **En jeu** : `F10` menu de larp (puis `F6` pour rendre la souris au jeu), `F9` panneau de performance. La lumière se règle sans relancer dans `ambient-live.txt` : voir [docs/REGLAGES.md](docs/REGLAGES.md).
-
-Processeur avec AVX2 requis.
 
 ### Touches (profil clavier + souris)
 

@@ -21,6 +21,16 @@ If you try another card, please report it in the repository's *Issues* (works or
 
 > No game files are shipped or modified. Pipeline caches (compiled shaders) are not shared: they are derived from the game and specific to each card and driver. larp builds them on first launch.
 
+## Requirements
+
+- Windows 10 or 11, 64-bit (tested on Windows 11).
+- A GTX 10 card (see the table), with a recent NVIDIA driver (tested: 581.80).
+- A CPU with **AVX2** (required by the mesh patch, `d3d12.dll`).
+- RAM: tested with 32 GB.
+- About **8 GB free** on the drive holding `C:\Larp`: larp and the pack (~0.5 GB), plus the compiled pipelines, which grow as you play (5 GB after several days of play).
+- The game, **original** (the exe larp 1.2.3 knows, see below).
+- Nothing else to install: the Visual C++ DLLs are in larp's zip.
+
 ## Play
 
 1. Download **`larp-v1.2.3-windows-FULL.zip`** from [larp's releases](https://github.com/gamingwithhomie/larp/releases/tag/v1.2.3) and extract it to `C:\` (the zip already holds a `Larp` folder → `C:\Larp`). Not in a OneDrive-synced folder.
@@ -38,8 +48,6 @@ If you try another card, please report it in the repository's *Issues* (works or
 PlayStation pads (DualShock 4 / DualSense): add `SDL3.dll` ([SDL 3](https://github.com/libsdl-org/SDL/releases), zlib license) to `bin\`. Xbox pads and keyboard/mouse: nothing to do.
 
 **In game**: `F10` larp menu (then `F6` to give the mouse back to the game), `F9` performance panel. Lighting is tuned live in `ambient-live.txt` (see [docs/REGLAGES.md](docs/REGLAGES.md), French).
-
-CPU with AVX2 required.
 
 ### Keys (keyboard + mouse profile)
 
