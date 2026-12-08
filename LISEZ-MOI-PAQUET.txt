@@ -1,6 +1,6 @@
 Pack GTX10 pour larp 1.2.3 - cartes NVIDIA GTX 10 (Pascal)
 ==========================================================
-(English: README.txt)
+(English: README-GTX10.txt)
 
 Cartes
 - Testee seulement sur une GTX 1080 8 Go : 15 a 22 img/s.

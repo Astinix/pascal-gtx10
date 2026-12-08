@@ -25,8 +25,8 @@ Copy-Item "$MeshemuOutils\dxcompiler.dll", "$MeshemuOutils\meshemu-conv-licenses
 Copy-Item "$MeshemuOutils\dxc-licenses" "$stage\bin\meshemu\tools\" -Recurse
 Copy-Item "$Fsr\amd_fidelityfx_*_dx12.dll", "$Fsr\license.md" "$stage\bin\fsr\"
 Copy-Item "$root\larp\LICENSE" "$stage\LICENSE-larp.txt"
-Copy-Item "$root\LISEZ-MOI-PAQUET.txt" "$stage\LISEZ-MOI.txt"
-Copy-Item "$root\README-PAQUET.en.txt" "$stage\README.txt"
+Copy-Item "$root\LISEZ-MOI-PAQUET.txt" "$stage\LISEZ-MOI-GTX10.txt"
+Copy-Item "$root\README-PAQUET.en.txt" "$stage\README-GTX10.txt"
 & "$PSScriptRoot\scan-perso.ps1" -Chemins $stage -Binaires
 if ($LASTEXITCODE) { throw 'infos personnelles trouvees : zip non fait' }
 $zip = Join-Path $p "GTX10-pack-v$Version-larp-1.2.3.zip"

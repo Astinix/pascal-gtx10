@@ -1,6 +1,6 @@
 GTX10 pack for larp 1.2.3 - NVIDIA GTX 10 cards (Pascal)
 =======================================================
-(Francais : LISEZ-MOI.txt)
+(Francais : LISEZ-MOI-GTX10.txt)
 
 Cards
 - Only tested on a GTX 1080 8 GB: 15-22 fps.
