@@ -4,7 +4,7 @@
 
 Un pack pour [larp](https://github.com/gamingwithhomie/larp) 1.2.3 qui rend le jeu jouable sur une **GTX 1080**, carte sans mesh shaders ni ray tracing matériel : émulation des mesh shaders, rayons qui ratent proprement, lumière indirecte de substitution réglable en direct, exposition douce, réglages graphiques adaptés, lanceur AZERTY/QWERTY et français/anglais.
 
-**Pas à l'aise avec l'informatique ? Suis le [guide pas à pas](GUIDE.md).**
+**Suis le [guide pas à pas](GUIDE.md).**
 
 ## Cartes
 
