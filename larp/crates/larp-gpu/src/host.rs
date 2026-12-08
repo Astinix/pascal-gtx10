@@ -3187,6 +3187,29 @@ fn create() -> windows::core::Result<Host> {
 /// default adapter if `IDXGIFactory6` enumeration yields none.
 unsafe fn create_host_device() -> windows::core::Result<ID3D12Device> {
     let mut last_err: Option<windows::core::Error> = None;
+    // The card `LARP_ADAPTER` names, else the one with the most memory of its
+    // own: on a PC with two cards Windows' high-performance order can put the
+    // small one driving the monitor first (ported from AMRIATO).
+    if let Some((adapter, name, own)) = larp_shader::emit::host::hardware_adapter() {
+        let mut candidate: Option<ID3D12Device> = None;
+        let created = unsafe { D3D12CreateDevice(&adapter, D3D_FEATURE_LEVEL_12_0, &mut candidate) }
+            .and_then(|()| candidate.ok_or_else(windows::core::Error::empty))
+            .and_then(|dev| enhanced_barriers(&dev).map(|()| dev));
+        match created {
+            Ok(dev) => {
+                tracing::info!(
+                    adapter = %name,
+                    own_memory_mb = own >> 20,
+                    "host device on the card with the most memory of its own (LARP_ADAPTER names another)"
+                );
+                return Ok(dev);
+            }
+            Err(e) => {
+                tracing::info!(adapter = %name, error = %e, "host device: LARP_ADAPTER card refused");
+                last_err = Some(e);
+            }
+        }
+    }
     if let Ok(factory) = unsafe { CreateDXGIFactory2::<IDXGIFactory6>(DXGI_CREATE_FACTORY_FLAGS(0)) } {
         let mut idx = 0u32;
         while let Ok(adapter) = unsafe {
@@ -7683,7 +7706,7 @@ impl Host {
         static MESH: OnceLock<bool> = OnceLock::new();
         *MESH.get_or_init(|| {
             let mesh = mesh_shaders_supported(&self.device).unwrap_or(false);
-            tracing::info!(supported = mesh, "host device: mesh shaders");
+            tracing::info!(supported = mesh, emulated = crate::meshemu::patch(), "host device: mesh shaders");
             mesh
         })
     }
@@ -18157,7 +18180,74 @@ pub fn set_borderless(on: bool) -> bool {
     }
 }
 
+/// The borderless window over its monitor again ([`refit_borderless`]).
+const WM_APP_REFIT: u32 = 0x8000 + 0x4E;
+
+/// A borderless window the title resized (its settings fit the window to
+/// the work area at the picture's aspect: 1813x1020 beside the taskbar on a
+/// 1920x1080 screen at 125 %) covers its monitor again, as it did. At most
+/// a few times a run, so that a title that insists is not fought forever.
+fn refit_borderless(hwnd: HWND) {
+    use windows::Win32::Graphics::Gdi::{GetMonitorInfoW, MONITOR_DEFAULTTONEAREST, MONITORINFO, MonitorFromWindow};
+    let topmost = match WINDOWED.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        Some(w) if w.hwnd == hwnd.0 as usize => w.topmost,
+        _ => return,
+    };
+    // SAFETY: our caller's window, on its own thread; plain calls on it.
+    unsafe {
+        // Minimized (or hidden) is no resize of the title's: it covers its
+        // monitor again once shown.
+        if IsIconic(hwnd).as_bool() || !IsWindowVisible(hwnd).as_bool() {
+            return;
+        }
+        let mut monitor = MONITORINFO { cbSize: size_of::<MONITORINFO>() as u32, ..Default::default() };
+        let mut now = RECT::default();
+        if !GetMonitorInfoW(MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST), &mut monitor).as_bool()
+            || GetWindowRect(hwnd, &mut now).is_err()
+        {
+            return;
+        }
+        let m = monitor.rcMonitor;
+        // As [`switch_borderless`] made it: a pixel short where it keeps
+        // composed flip (topmost then).
+        let h = if topmost { (m.bottom - m.top).saturating_sub(1) } else { m.bottom - m.top };
+        if now.left == m.left && now.top == m.top && now.right - now.left == m.right - m.left && now.bottom - now.top == h {
+            return;
+        }
+        static REFITS: AtomicU32 = AtomicU32::new(0);
+        if REFITS.fetch_add(1, Ordering::Relaxed) >= 8 {
+            return;
+        }
+        let z_after = if topmost { HWND_TOPMOST } else { HWND_TOP };
+        let _ = SetWindowPos(hwnd, Some(z_after), m.left, m.top, m.right - m.left, h, SWP_NOOWNERZORDER | SWP_NOACTIVATE);
+        tracing::info!(
+            was_width = now.right - now.left,
+            was_height = now.bottom - now.top,
+            width = m.right - m.left,
+            height = h,
+            "display mode: the title resized the borderless window; it covers its monitor again"
+        );
+    }
+}
+
 pub fn alt_enter(hwnd: *mut std::ffi::c_void, message: u32, wparam: usize, lparam: isize) -> bool {
+    if message == WM_APP_REFIT {
+        refit_borderless(HWND(hwnd));
+        return true;
+    }
+    // Resized while borderless (not by Alt+Enter, which takes the window
+    // out of [`WINDOWED`] first): checked once the move is done, on the
+    // window's thread, after this message.
+    if message == WM_WINDOWPOSCHANGED
+        && hwnd as usize == SHOWN_IN.load(Ordering::Acquire)
+        && WINDOWED.lock().unwrap_or_else(|e| e.into_inner()).as_ref().is_some_and(|w| w.hwnd == hwnd as usize)
+    {
+        // SAFETY: a plain post to this window.
+        unsafe {
+            let _ = PostMessageW(Some(HWND(hwnd)), WM_APP_REFIT, WPARAM(0), LPARAM(0));
+        }
+        return false;
+    }
     if message == WM_APP_BORDERLESS {
         if WINDOWED.lock().unwrap_or_else(|e| e.into_inner()).is_none() {
             switch_borderless(HWND(hwnd));
