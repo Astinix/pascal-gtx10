@@ -2616,6 +2616,19 @@ fn require_shader_caps(device: &ID3D12Device) {
                 shader_cap_names(barycentrics_unknown, mesh_shaders_unknown),
             );
         }
+        // Pack GTX10: with the mesh shader patch (a GTX 10 card), the run goes
+        // on as in 1.2.3: the few pipelines that need SV_Barycentrics are
+        // refused one by one and the rest of the world draws.
+        RequiredShaderCaps::Refused {
+            missing_barycentrics,
+            missing_mesh_shaders,
+        } if crate::meshemu::patch() => {
+            tracing::warn!(
+                "host device: no {} on this card; the mesh shader patch is loaded, so the run goes on (the \
+                 pipelines that need them are refused one by one)",
+                shader_cap_names(missing_barycentrics, missing_mesh_shaders),
+            );
+        }
         RequiredShaderCaps::Refused {
             missing_barycentrics,
             missing_mesh_shaders,
