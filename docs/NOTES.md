@@ -102,3 +102,33 @@ Leur patch fusionné au nôtre (dépôt local, branches « gtx10 », « darner �
 ## Lossless Scaling (génération d'images sur une 2e carte)
 
 Profil qui marche : LSFG 3, adaptatif 30, flow scale 100, capture DXGI, génération sur la 2e carte. À 15–22 img/s de base, les mouvements rapides de caméra déforment (il faut 30–40 vraies images/s pour bien faire). Essais possibles : Queue target 1, ou X2 fixe.
+
+## Telephone vide de jour (corrigé 9/12)
+
+- Build diag, telephone ouvert (contacts), dump de toutes les cibles : l'interface du telephone est bien dessinee dans sa cible 512x1024 sRGB (f29) : heure, icones, "Rappels". Le dessin de l'UI marche.
+- L'ecran du telephone dans le monde reste uniforme (albedo 0c0408, aucune trace d'UI dans la couleur HDR 768x432) : la texture est mal lue ou trop faible a l'ecran.
+- Exposition de jour lue dans la cible 1x1 : 0.00036 (log2 -11.45). Piste : l'emissif de l'ecran n'est pas compense par l'exposition (visible la nuit seulement). Relecture CPU de l'exposition saine (copyback : 1 Map/image, copies arrivees).
+- Suite : meme dump la nuit (jeu relance 00:09 dans le dossier de test, save a 13h22, nuit dans ~13 min) et comparer ; si l'UI apparait la nuit, chercher d'ou vient le multiplicateur d'emissif.
+- Crash titre (larp-image+0x53e16e8, lecture 0xffffffff00000009) 4 min apres le dump, meme famille que les precedents.
+
+### Suite (9/12, nuit puis lever du jour)
+- Ce n'est pas un écran noir : l'UI est dessinée mais trop faible de jour, sous le reflet du ciel sur la vitre. Elle s'efface progressivement au lever du jour (vu par le joueur, 7 h en jeu).
+- `raymiss=0` change le voile gris (c'est le reflet). `ambient=0` rend l'UI un peu plus lisible. `most`, `evsoft` et `specular` n'y font rien.
+- La texture de l'UI (512x1024 f29) n'est lisible que pendant quelques draws G-buffer. Le seul propre au téléphone ouvert vu le 9/12 est le pixel `90487027c0920b4c`, qui ne tourne que ~2 s à l'ouverture. Rien de l'UI dans le G-buffer en fin d'image, jour comme nuit.
+- Les essais `skip=` en direct ne prouvent rien (image figée, voir CLAUDE.md).
+- Piste « constantes périmées NVIDIA » (USER_ZERO, écrite ici) : compilée, pas testée. Peu probable vu la baisse progressive avec le jour ; elle force aussi à recompiler tout le cache de pipelines.
+- À faire : trouver le programme qui lit l'UI (accès par le tas, absent des tables). Pour ça, enregistrer les draws de la fenêtre où l'UI est lisible (`LARP_RECORD`, F8) et comparer jour et nuit.
+
+### Cause et correctif (9/12)
+- Le programme de l'écran est le pixel `909d7b7af414d9e0` (PS_DeferredTextured, mesh `5cbcffe7dfa18da4`), dessiné en « corner » (meshemu, ExecuteIndirect) juste après le corps du téléphone (`68cf7088c42fc83f`, qui n'écrit que l'albédo noir de l'écran). En build diag, les draws corner n'apparaissent ni dans `frame-N-ops.txt` ni dans l'enregistreur : d'où les fausses pistes (68cf, compute matériau).
+- Cause : 909d écrit dans le G-buffer (mrt5) un émissif = couleur de l'UI × 1/L. 1/L est le 2e dword du buffer lux de `3fe821a8916a4564` ([L, 1/L, 8, 1/8], L plafonné à 256). L'éclairage remultiplie par L, donc à l'écran l'UI ne vaut plus que sa couleur × l'exposition. À midi l'exposition est 1,97e-4 contre 0,205 le soir : l'UI est ~1000 fois plus sombre et noyée sous le reflet du ciel.
+- Correctif dans `by_hash/code.rs` : 3 entrées `Code` pour 909d (len 7040, fnv 0x9d88_3fda_e7bb_eed0). Elles prennent max(1/L, L^1,5/512) au lieu de 1/L dans les deux chemins (0x1638, et 0x172c/0x176c). L^1,5 est calculé sur les bits du flottant : b + b/2 moins 0x24400000. Rien ne change jusqu'à L ≈ 12 (soir, nuit). À L = 256 le facteur vaut 8 au lieu de 1/256 : l'écran doit être environ 2 fois plus lumineux que le soir (l'exposition baisse à peu près en L^-2,2 entre les deux mesures). Les entrées 68cf (plancher 0,1) sont retirées : c'était le mauvais programme.
+- Vérifié en jeu avec une première version, max(1/L, L/128), en diag puis en release (dossier de test à part) :
+  - midi (save 02:15, 12 h 55) : écran lisible ; émissif mesuré 0,286 contre 0,00056 avant ;
+  - matin (8 h) : lisible ;
+  - soir (save 01:41, 18 h 49) : inchangé (0,0137).
+- Version L^1,5 (celle du dépôt) testée en jeu par le joueur le 9/12 : écran lisible de jour.
+- Méthode de mesure fiable : `skip=` en direct, puis lecture chiffrée de l'entrée émissive du composite (`f0c91b4d2578f5bf`, t0+158) avec `LARP_RECORD`. Sauter 909d met l'émissif à 0. Méthode complète : `DIAGNOSTIC.md`.
+- À faire :
+  - Vérifier d'autres écrans (télé, ordinateur) s'ils utilisent ce programme : ils seraient eux aussi plus lumineux de jour.
+  - Faire apparaître les draws corner dans les dumps et l'enregistreur diag. Un patch d'essai existe hors dépôt (draw.rs) ; il n'est pas reporté.
