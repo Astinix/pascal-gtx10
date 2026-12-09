@@ -6,6 +6,11 @@ A pack for [larp](https://github.com/larpcity/larp) that makes the game playable
 
 **Follow the [step-by-step guide](GUIDE.en.md).**
 
+> [!CAUTION]
+> **Security: download the pack only from this repository's [Releases](https://github.com/cicicitroen/pascal-gtx10/releases)**, and larp only from the link given in those releases. Check the SHA-256 listed in the release.
+>
+> **Do not run anything that comes from someone else** unless you know exactly what it does: scripts (`.ps1`, `.cmd`, `.bat`), `.exe`, `.dll` or zips offered in a *Pull Request*, an *Issue*, a comment, a fork, Discord or anywhere else, even if they claim to "fix" the pack or to come "from me". I never ask anyone to run a script sent in a comment or a PR.
+
 ## Cards
 
 Tested here on a **GTX 1080 8 GB**: **15–22 fps** at render scale 0.4 (768x432 upscaled to 1920x1080 with FSR 3.1).
