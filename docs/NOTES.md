@@ -116,7 +116,7 @@ Profil qui marche : LSFG 3, adaptatif 30, flow scale 100, capture DXGI, généra
 - `raymiss=0` change le voile gris (c'est le reflet). `ambient=0` rend l'UI un peu plus lisible. `most`, `evsoft` et `specular` n'y font rien.
 - La texture de l'UI (512x1024 f29) n'est lisible que pendant quelques draws G-buffer. Le seul propre au téléphone ouvert vu le 9/12 est le pixel `90487027c0920b4c`, qui ne tourne que ~2 s à l'ouverture. Rien de l'UI dans le G-buffer en fin d'image, jour comme nuit.
 - Les essais `skip=` en direct ne prouvent rien (image figée, voir CLAUDE.md).
-- Piste « constantes périmées NVIDIA » (USER_ZERO, écrite ici) : compilée, pas testée. Peu probable vu la baisse progressive avec le jour ; elle force aussi à recompiler tout le cache de pipelines.
+- Piste « constantes périmées NVIDIA » (USER_ZERO) : compilée, pas testée, **écartée** (la cause était 909d, plus bas). Peu probable vu la baisse progressive avec le jour ; elle force aussi à recompiler tout le cache de pipelines. Le code est gardé comme trace dans la branche `piste-user-zero`, à ne pas fusionner.
 - À faire : trouver le programme qui lit l'UI (accès par le tas, absent des tables). Pour ça, enregistrer les draws de la fenêtre où l'UI est lisible (`LARP_RECORD`, F8) et comparer jour et nuit.
 
 ### Cause et correctif (9/12)
